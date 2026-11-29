@@ -159,3 +159,13 @@
   mask: var(--wood-silhouette) center / 100% 100% no-repeat;
 }
 .display-card .card:has(.relief-canvas) .inspection-foil { display: none; }
+
+.display-card {
+  --card-depth:9px;
+  --face-radius:0px;
+  --edge-material:linear-gradient(to bottom,#633b26 0%,#b6814e 11%,#8c5d38 24%,#715036 36%,#9c6b43 48%,#785037 65%,#98653e 78%,#b5804b 90%,#5b3724 100%);
+}
+.display-card[data-kind="cover"] {
+  --card-depth:14px;
+  --edge-material:linear-gradient(to bottom,#713024 0%,#ce8660 9%,#893f2b 18%,#713720 29%,#995c34 49%,#7d4529 68%,#693322 80%,#b26945 91%,#612a1b 100%);
+}
