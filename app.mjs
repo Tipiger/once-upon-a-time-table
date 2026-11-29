@@ -691,7 +691,7 @@ async function openPacket(){
 }
 export async function init(){
    const [entries] = await Promise.all([
-     readJSON('./modules.json?v=deck-intro-1'),
+     readJSON('./modules.json?v=xw-ending-copy-1'),
      assetCacheReady
    ]);
    modules=catalog(entries);selected=modules.entries[0].id;
