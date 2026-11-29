@@ -30,7 +30,10 @@
     "description": "故事牌画窗留白，结局牌可点开阅读完整文案。",
     "art": {
       "cover": "xw/cover.webp",
-      "coverView": "flat",
+      "coverSurface": {
+        "map": "xw/cover-relief.png",
+        "encodingDepth": 14
+      },
       "coverTitle": "梅岭遗剑",
       "storyBack": "xw/story-back.webp",
       "endingBack": "xw/ending-back.webp",
@@ -38,7 +41,7 @@
       "endingFrame": "xw/ending-frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=letter-rules-1",
+      "stylesheet": "xw/wood.css?v=plum-relief-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }
