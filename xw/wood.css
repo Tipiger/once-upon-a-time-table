@@ -95,8 +95,22 @@
   text-align: center;
 }
 .large.card.endface .sentence {
+  left: auto;
+  width: max-content;
   font-size: min(8.6cqw, 2rem);
   line-height: 1.65;
+  letter-spacing: .14em;
+}
+/* Half a line box at each edge keeps the rules between occupied columns. */
+.large.card.endface .sentence::before {
+  content: "";
+  position: absolute;
+  inset: 0 .825em;
+  pointer-events: none;
+  background: repeating-linear-gradient(to left,
+    transparent 0 calc(.825em - .5px),
+    rgb(97 69 43 / 32%) calc(.825em - .5px) calc(.825em + .5px),
+    transparent calc(.825em + .5px) 1.65em);
 }
 .inspection-stage .display-card, .flat-cover {
   width: min(94vw, calc((100dvh - 154px) * .51815));
