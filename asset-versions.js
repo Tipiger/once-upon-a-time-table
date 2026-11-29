@@ -131,5 +131,9 @@ const assetVersions = {
   "western-princess.webp": "WmMU4MWuNk5NEBztMW748QHrTX3j1ahuwP28Pj50kvE=",
   "western-story-back.webp": "ESj181Hrp3cNadRRDQutgHM94LjzE2o40MS1hLyG0J8=",
   "western-story-frame.webp": "AL3I1AihTtqWqKiQ/1i9qWqvCyTWb0gzors1v8uXRvs=",
-  "western-tower.webp": "jzJYwSGCTJ4HB5yInWzb5NOYYEtjtPZNNAI+9MRgUeM="
+  "western-tower.webp": "jzJYwSGCTJ4HB5yInWzb5NOYYEtjtPZNNAI+9MRgUeM=",
+  "xw/cover.webp": "zFsG7ds5WVfwbaWEeSDiY95MIXxVVl+9W+oMD0Sxu5E=",
+  "xw/ending-back.webp": "JQN+NXO62tMxMhWY5UtdTPviUGk2KgMjOhi1pUEeNz0=",
+  "xw/frame.webp": "EGj+5g6E8cwavsWPuTs6OYcSFdV4d65BZtgv8p5gU/w=",
+  "xw/story-back.webp": "9q5QqYYFF51S4Dn2om6kvPdxqXz5FtGDP47UXKmBdZw="
 };

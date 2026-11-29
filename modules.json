@@ -21,5 +21,25 @@
       "stylesheet": "western-print.css?v=oval-1",
       "defaultFont": "wenkai"
     }
+  },
+  {
+    "id": "xiawu-liezhuan",
+    "name": "侠武列传",
+    "file": "xw/deck.json",
+    "synopsis": "一柄未尽出鞘的剑，一段尚未了结的恩怨。你的江湖故事从这里开始。",
+    "description": "故事牌画窗留白，结局牌可点开阅读完整文案。",
+    "art": {
+      "cover": "xw/cover.webp",
+      "coverView": "flat",
+      "coverTitle": "梅岭遗剑",
+      "storyBack": "xw/story-back.webp",
+      "endingBack": "xw/ending-back.webp",
+      "storyFrame": "xw/frame.webp",
+      "endingFrame": "xw/frame.webp"
+    },
+    "theme": {
+      "stylesheet": "xw/wood.css",
+      "defaultFont": "wenkai"
+    }
   }
 ]

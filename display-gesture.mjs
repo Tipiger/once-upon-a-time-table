@@ -1,5 +1,5 @@
 // Tilt the artwork inside the hit target; scale the target about its own center.
-export function enableDisplayGesture(button) {
+export function enableDisplayGesture(button, {flat=false}={}) {
   const stage = button.closest('.inspection-stage');
   const frontLabel = button.getAttribute('aria-label');
   const points = new Map();
@@ -59,7 +59,7 @@ export function enableDisplayGesture(button) {
       stage.classList.toggle('is-zoomed', zoom > 1);
       return;
     }
-    if (!grip) return; // Lift all fingers after a pinch before tilting or tapping.
+    if (flat || !grip) return; // Lift all fingers after a pinch before tilting or tapping.
     const dx = p.x - grip.startX, dy = p.y - grip.startY;
     if (!grip.dragging && Math.hypot(dx, dy) < 7) return;
     grip.dragging = true;
@@ -78,6 +78,7 @@ export function enableDisplayGesture(button) {
     if (!points.size) button.classList.remove('is-pinching');
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type, release);
+  if (flat) return;
   button.addEventListener('click', event => {
     if (event.detail && suppressClick) return;
     button.closest('.inspection-entering')?.classList.remove('inspection-entering');

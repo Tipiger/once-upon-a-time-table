@@ -1,7 +1,7 @@
 import { enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=relief-entry-2';
-import * as g from './game.mjs?v=gallery-flip-1';
+import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=inspection-pop-1';
+import { enableDisplayGesture } from './display-gesture.mjs?v=xiawu-1';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');
@@ -51,7 +51,7 @@ function applyArt(entry) {
  const art = entry.art || {};
  for (const type of ['cover','storyBack','endingBack','storyFrame','endingFrame']) {
    const cssName = '--' + type.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
-   if (art[type]) root.style.setProperty(cssName, 'url(' + JSON.stringify(art[type]) + ')');
+   if (art[type]) root.style.setProperty(cssName, 'url(' + JSON.stringify(new URL(art[type], document.baseURI).href) + ')');
    else root.style.removeProperty(cssName);
  }
  root.classList.toggle('printed-deck', Boolean(art.storyFrame));
@@ -145,6 +145,15 @@ function inspectionFaces(c, module) {
 function showCardDisplay(c, module, title, back, actions='', note='') {
  app.inert=true;
  inspection.hidden=false;
+ if (c.kind === 'cover' && module.entry.art?.coverView === 'flat') {
+   inspection.innerHTML='<section class="card-inspection" aria-label="'+esc(title)+'">'+pageHeader(back)+
+     '<div class="inspection-body"><div class="inspection-stage"><div class="flat-cover" tabindex="0" role="img" aria-label="'+
+     esc(module.entry.art.coverTitle || module.entry.name)+'" aria-description="双指缩放"></div></div></div></section>';
+   const cover=inspection.querySelector('.flat-cover');
+   enableDisplayGesture(cover, {flat:true});
+   cover.focus({preventScroll:true});
+   return;
+ }
  inspection.innerHTML='<section class="card-inspection" aria-label="'+esc(title)+'">'+pageHeader(back)+
    '<div class="inspection-body"><div class="inspection-stage">'+
    '<button type="button" class="turnable display-card" aria-description="轻点翻面，拖动倾斜，双指缩放" aria-label="'+esc(c.textZh || c.labelZh)+'，翻到牌背">'+
@@ -656,7 +665,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=ending-copy-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=xiawu-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

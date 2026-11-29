@@ -1,4 +1,4 @@
-export const releaseVersion = 'gallery-flip-1';
+export const releaseVersion = 'xiawu-1';
 
 // Pure state transitions. Apply each change through updateSaved before rendering it.
 function requireState(condition, message) {
