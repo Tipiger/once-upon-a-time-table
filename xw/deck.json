@@ -59,7 +59,8 @@
       "id": "S10",
       "kind": "story",
       "labelZh": "信物",
-      "image": "art/s10.webp"
+      "image": "art/s10.webp",
+      "interrupt": true
     },
     {
       "id": "S11",
@@ -77,7 +78,8 @@
       "id": "S13",
       "kind": "story",
       "labelZh": "胎记",
-      "image": "art/s13.webp"
+      "image": "art/s13.webp",
+      "interrupt": true
     },
     {
       "id": "S14",
@@ -101,7 +103,8 @@
       "id": "S17",
       "kind": "story",
       "labelZh": "门规",
-      "image": "art/s17.webp"
+      "image": "art/s17.webp",
+      "interrupt": true
     },
     {
       "id": "S18",
@@ -162,7 +165,8 @@
       "id": "S27",
       "kind": "story",
       "labelZh": "易容",
-      "image": "art/s27.webp"
+      "image": "art/s27.webp",
+      "interrupt": true
     },
     {
       "id": "S28",
@@ -180,7 +184,8 @@
       "id": "S30",
       "kind": "story",
       "labelZh": "密谋",
-      "image": "art/s30.webp"
+      "image": "art/s30.webp",
+      "interrupt": true
     },
     {
       "id": "S31",
@@ -216,7 +221,8 @@
       "id": "S36",
       "kind": "story",
       "labelZh": "失忆",
-      "image": "art/s36.webp"
+      "image": "art/s36.webp",
+      "interrupt": true
     },
     {
       "id": "S37",
@@ -234,7 +240,8 @@
       "id": "S39",
       "kind": "story",
       "labelZh": "切磋",
-      "image": "art/s39.webp"
+      "image": "art/s39.webp",
+      "interrupt": true
     },
     {
       "id": "S40",
@@ -246,13 +253,15 @@
       "id": "S41",
       "kind": "story",
       "labelZh": "金盆洗手",
-      "image": "art/s41.webp"
+      "image": "art/s41.webp",
+      "interrupt": true
     },
     {
       "id": "S42",
       "kind": "story",
       "labelZh": "假死",
-      "image": "art/s42.webp"
+      "image": "art/s42.webp",
+      "interrupt": true
     },
     {
       "id": "S43",
@@ -276,13 +285,15 @@
       "id": "S46",
       "kind": "story",
       "labelZh": "伪造",
-      "image": "art/s46.webp"
+      "image": "art/s46.webp",
+      "interrupt": true
     },
     {
       "id": "S47",
       "kind": "story",
       "labelZh": "比武招亲",
-      "image": "art/s47.webp"
+      "image": "art/s47.webp",
+      "interrupt": true
     },
     {
       "id": "S48",
@@ -378,7 +389,8 @@
       "id": "S63",
       "kind": "story",
       "labelZh": "沙漠",
-      "image": "art/s63.webp"
+      "image": "art/s63.webp",
+      "interrupt": true
     },
     {
       "id": "S64",
@@ -425,8 +437,9 @@
     {
       "id": "S71",
       "kind": "story",
-      "labelZh": "破庙",
-      "image": "art/s71.webp"
+      "labelZh": "庙",
+      "image": "art/s71.webp",
+      "interrupt": true
     },
     {
       "id": "S72",
@@ -449,8 +462,9 @@
     {
       "id": "S75",
       "kind": "story",
-      "labelZh": "古墓",
-      "image": "art/s75.webp"
+      "labelZh": "坟墓",
+      "image": "art/s75.webp",
+      "interrupt": true
     },
     {
       "id": "S76",
@@ -485,26 +499,30 @@
     {
       "id": "S81",
       "kind": "story",
-      "labelZh": "掌柜",
-      "image": "art/s81.webp"
+      "labelZh": "店长",
+      "image": "art/s81.webp",
+      "interrupt": true
     },
     {
       "id": "S82",
       "kind": "story",
       "labelZh": "车夫",
-      "image": "art/s82.webp"
+      "image": "art/s82.webp",
+      "interrupt": true
     },
     {
       "id": "S83",
       "kind": "story",
       "labelZh": "武林盟主",
-      "image": "art/s83.webp"
+      "image": "art/s83.webp",
+      "interrupt": true
     },
     {
       "id": "S84",
       "kind": "story",
       "labelZh": "邪道头目",
-      "image": "art/s84.webp"
+      "image": "art/s84.webp",
+      "interrupt": true
     },
     {
       "id": "S85",
@@ -533,8 +551,9 @@
     {
       "id": "S89",
       "kind": "story",
-      "labelZh": "算命的",
-      "image": "art/s89.webp"
+      "labelZh": "算命先生",
+      "image": "art/s89.webp",
+      "interrupt": true
     },
     {
       "id": "S90",
