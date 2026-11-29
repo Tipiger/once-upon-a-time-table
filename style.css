@@ -381,6 +381,9 @@ button.deck-entry:not(.card) {
 }
 .gallery-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
 .gallery-copy p { max-width:32em; margin-top:.45rem; color:var(--muted); line-height:1.6; }
+.story-opening { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .85rem; margin:.75rem 0 0; padding:.65rem 0; border-block:1px solid var(--line); }
+.story-opening small { color:var(--muted); font-size:.875rem; }
+.story-opening span { font:1.05rem/1.5 var(--card-font); }
 button.gallery-cover, button.gallery-cover:hover {
  position:relative;
  display:grid; justify-items:center; gap:.38rem; flex:0 0 clamp(5rem,23vw,7rem);
