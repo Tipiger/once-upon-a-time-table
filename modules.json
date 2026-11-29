@@ -38,8 +38,9 @@
       "endingFrame": "xw/ending-frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=kaiyuan-1",
-      "cardFont": "kaiyuan"
+      "stylesheet": "xw/wood.css?v=right-columns-1",
+      "cardFont": "kaiyuan",
+      "endingLineBreaks": "comma"
     }
   }
 ]

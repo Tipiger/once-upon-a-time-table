@@ -29,12 +29,18 @@ function illustration(c, module, lazy) {
   return '<img class="story-art" src="'+src+'" alt=""'+(lazy?' loading="lazy"':'')+'>';
 }
 const inspectionFoil='<i class="inspection-foil" aria-hidden="true"></i>';
+function endingFaceText(card, module, large) {
+  const text = large ? card.textZh : (card.summaryZh || card.textZh);
+  return module.entry.theme?.endingLineBreaks === 'comma'
+    ? text.replace(/[，,]/g, '\n').replace(/[。.]/g, '')
+    : text;
+}
 function renderCard(c, module, {back=false,action='',large=false,flip=false,insetArt=false}={}) {
   const end=c.kind==='ending', tag=action?'button':'div';
   const cls='card '+(back?'back '+(end?'endback':''):end?'endface':c.image?'storyface illustrated':'storyface')+(large?' large':'')+(flip?' flip':'');
   const attr=action?' data-action="'+action+'" data-value="'+esc(c.id)+'"':'';
   const body=back?'<span>✧</span><span class="seal">'+(end?'☾':'✥')+'</span><strong>'+(end?'结局牌':'故事牌')+'</strong>':
-    end?'<span class="kind">✧ '+esc(module.endingLabel||'结局')+' ✧</span><span class="sentence">'+esc(large ? c.textZh : (c.summaryZh || c.textZh))+'</span><span>❧</span>':
+    end?'<span class="kind">✧ '+esc(module.endingLabel||'结局')+' ✧</span><span class="sentence">'+esc(endingFaceText(c, module, large))+'</span><span>❧</span>':
     (c.interrupt?'<span class="interrupt"><span>打断</span></span>':'')+
     (insetArt?'':illustration(c, module, action === 'zoomArt'))+
     '<strong>'+esc(c.labelZh)+'</strong>';
@@ -660,7 +666,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=kaiyuan-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=right-columns-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
