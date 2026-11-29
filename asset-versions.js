@@ -133,6 +133,7 @@ const assetVersions = {
   "western-story-back.webp": "ESj181Hrp3cNadRRDQutgHM94LjzE2o40MS1hLyG0J8=",
   "western-story-frame.webp": "AL3I1AihTtqWqKiQ/1i9qWqvCyTWb0gzors1v8uXRvs=",
   "western-tower.webp": "jzJYwSGCTJ4HB5yInWzb5NOYYEtjtPZNNAI+9MRgUeM=",
+  "xw/cover-edge.svg": "iDEHu94e7YeC+w6ykj2Rezb1GOWTG7jdPveCZioAf88=",
   "xw/cover-relief.png": "kddjJoETklhuBIacsrwxQci29U/iCgKDpYQ0aUYtc1E=",
   "xw/cover.webp": "zFsG7ds5WVfwbaWEeSDiY95MIXxVVl+9W+oMD0Sxu5E=",
   "xw/ending-back.webp": "JQN+NXO62tMxMhWY5UtdTPviUGk2KgMjOhi1pUEeNz0=",
@@ -151,5 +152,6 @@ const assetVersions = {
   "xw/proof-8.woff": "19uy0NFqnXT1KwBhffD/0bXLYbJe5bj/3sDPTYmKmFI=",
   "xw/song-deck.woff2": "CdDfTs6LsuyHBC0JItB4/du/gy3zRxZ0pI+PXvY3IxY=",
   "xw/song-full.woff2": "c16cXArUXNHb9uTsQTaylK3sGQpZCk0/a6/DXomqYlM=",
-  "xw/story-back.webp": "9q5QqYYFF51S4Dn2om6kvPdxqXz5FtGDP47UXKmBdZw="
+  "xw/story-back.webp": "9q5QqYYFF51S4Dn2om6kvPdxqXz5FtGDP47UXKmBdZw=",
+  "xw/tassel-material.png": "zHKizz8MfcOlWzQamqDuRpPDVRL41+FCOI82malyy9U="
 };

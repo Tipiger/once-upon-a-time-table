@@ -61,12 +61,15 @@ export function enableDisplayGesture(button, {flat=false}={}) {
     }
     if (flat || !grip) return; // Lift all fingers after a pinch before tilting or tapping.
     const dx = p.x - grip.startX, dy = p.y - grip.startY;
-    if (!grip.dragging && Math.hypot(dx, dy) < 7) return;
+    const travel = Math.hypot(dx, dy);
+    if (!grip.dragging && travel < 7) return;
+    // Cross the tap threshold at zero tilt, even when reversing back through it.
+    const beyondTap = travel ? Math.max(0, 1 - 7 / travel) : 0;
     grip.dragging = true;
     suppressClick = true;
     button.classList.add('is-tilting');
-    grip.x = Math.max(-1, Math.min(1, dx / (grip.width * .48)));
-    grip.y = Math.max(-1, Math.min(1, dy / (grip.height * .38)));
+    grip.x = Math.max(-1, Math.min(1, dx * beyondTap / (grip.width * .48)));
+    grip.y = Math.max(-1, Math.min(1, dy * beyondTap / (grip.height * .38)));
     if (!frame) frame = requestAnimationFrame(updateTilt);
   });
 

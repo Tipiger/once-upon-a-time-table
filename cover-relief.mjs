@@ -1,4 +1,6 @@
-import { getReliefGL } from './relief-gl.mjs';
+import { getReliefGL } from './relief-gl.mjs?v=glint-1';
+
+import { createTasselMotion } from './tassel-motion.mjs?v=glint-1';
 
 async function loadImage(src) {
   const image=new Image();
@@ -12,7 +14,10 @@ function prepareTextures(art) {
   const key=JSON.stringify([art.cover,art.coverSurface]);
   if (textureKey!==key) {
     textureKey=key;
-    textures=Promise.all([loadImage(art.coverSurface.artwork || art.cover),loadImage(art.coverSurface.map)]).catch(error=>{
+    const {artwork, map, tassel} = art.coverSurface;
+    const motionAtlas = tassel && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? loadImage(tassel.atlas).catch(() => null) : null;
+    textures=Promise.all([loadImage(artwork || art.cover),loadImage(map),motionAtlas]).catch(error=>{
       if(textureKey===key) textureKey=null;
       throw error;
     });
@@ -29,12 +34,13 @@ export async function enableCoverRelief(button,art) {
   if(!art?.coverSurface)return;
   button.setAttribute('data-relief-pending','');
   try {
-    const [picture,map]=await prepareTextures(art);
+    const [picture,map,atlas]=await prepareTextures(art);
     if(!button.isConnected)return;
     const tilt=button.querySelector('.display-tilt'),turn=button.querySelector('.card-turn');
     const faces=[...button.querySelectorAll('.book-face')];
     for(const face of faces)face.style.backgroundImage='url('+JSON.stringify(picture.src)+')';
-    let gpu=getReliefGL(picture,map,art.coverSurface.encodingDepth);
+    let gpu=getReliefGL(picture,map,art.coverSurface.encodingDepth,atlas,art.coverSurface.tassel?.bounds);
+    const swing = atlas && (!gpu || gpu.hasTassel) ? createTasselMotion() : null;
     let worker=null,ready=false,busy=false,frame=0,until=0,submitted='',latest=null;
     const rasterFaces=[];
 
@@ -72,13 +78,18 @@ export async function enableCoverRelief(button,art) {
       const flip=Math.PI*(parseFloat(getComputedStyle(turn).getPropertyValue('--turn-progress'))||0);
       const angle=Math.atan2(m.m31,m.m11)+flip,back=Math.cos(angle)<0;
       const yaw=angle-(back?Math.PI:0),pitch=-Math.atan2(m.m23,m.m22);
-      const shine=Math.max(parseFloat(getComputedStyle(button).getPropertyValue('--drag-shine'))||0,Math.abs(Math.sin(flip)));
+      // Use the displayed pose throughout drag, release and flip.
+      const tiltAmount=Math.min(1,Math.hypot(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch))/.74);
+      const shine=.20+.68*tiltAmount*tiltAmount*(3-2*tiltAmount);
       const zoom=Number(button.style.getPropertyValue('--card-zoom'))||1;
       // Same texture density while moving or resting. Allocate in steps during a pinch.
       const w=Math.min(picture.naturalWidth,Math.ceil(width*devicePixelRatio*zoom*1.15/128)*128);
       const h=Math.round(height*w/width);
       const key=[back,yaw.toFixed(4),pitch.toFixed(4),shine.toFixed(2),width,height,w].join('/');
-      latest={w,h,width,height,back,yaw,pitch,shine,key};
+      const bends = (gpu || worker) && swing ? swing(time, angle + pitch * .38) : null;
+      if (bends && !frame) frame=requestAnimationFrame(paint);
+      latest={w,h,width,height,back,yaw,pitch,shine,bends,
+        key:bends ? key + '/' + bends.map(value=>value.toFixed(5)).join('/') : key};
       submit();
     }
     function refresh(){
@@ -97,7 +108,7 @@ export async function enableCoverRelief(button,art) {
     async function startWorker(){
       if(typeof Worker!=='function' || typeof OffscreenCanvas!=='function' || typeof createImageBitmap!=='function'){fallbackToArtwork();return;}
       try{
-        worker=new Worker(new URL('./relief-worker.mjs',import.meta.url),{type:'module'});
+        worker=new Worker(new URL('./relief-worker.mjs?v=glint-1',import.meta.url),{type:'module'});
         worker.onerror=fallbackToArtwork;
         worker.onmessage=({data})=>{
           if(data.error){fallbackToArtwork();return;}
@@ -123,9 +134,11 @@ export async function enableCoverRelief(button,art) {
           }
           ready=true;busy=false;submit();
         };
-        const [artwork,relief]=await Promise.all([createImageBitmap(picture),createImageBitmap(map)]);
-        if(!worker || !button.isConnected){artwork.close();relief.close();return;}
-        worker.postMessage({artwork,relief,depth:art.coverSurface.encodingDepth},[artwork,relief]);
+        const [artwork,relief,silk]=await Promise.all([createImageBitmap(picture),createImageBitmap(map),atlas && createImageBitmap(atlas)]);
+        const transfer=silk ? [artwork,relief,silk] : [artwork,relief];
+        if(!worker || !button.isConnected){for(const bitmap of transfer)bitmap.close();return;}
+        const accessory=silk ? {atlas:silk,bounds:art.coverSurface.tassel.bounds} : null;
+        worker.postMessage({artwork,relief,depth:art.coverSurface.encodingDepth,accessory},transfer);
       }catch{fallbackToArtwork();}
     }
     function onContextLost(){
