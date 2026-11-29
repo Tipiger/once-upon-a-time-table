@@ -141,8 +141,8 @@ const assetVersions = {
   "xw/proof-3.woff": "ilMhAPkF1FKSBSMr92CPaTQwOLaqWSdOAA0b6gPF4gI=",
   "xw/proof-4.woff": "+hXqp1ddEW/RGfHyK46QRNdsWRI9IM7gt65YUOAoEe4=",
   "xw/proof-5.woff": "gC2MADojg8o9IzEY+YxuPIN6hhC7CmSzRVPFICcLkks=",
-  "xw/proof-6.woff": "Aj7Igqn115Penpw0EkIyC9Oi6bEulAQ65auT/rwtjuQ=",
+  "xw/proof-6.woff": "QYcRewgMbXzMzmmAYph2GiIBdNFqwTW3vCuZSVLdBXk=",
   "xw/proof-7.woff": "PfdPmsuqgTBHqxtPN5HGLG8LS665GgVPv33DZqpG3vI=",
-  "xw/proof-8.woff": "Kvxvtxed5dBcWIh7piVxamoWiIFZIuZB+nTPdQAmFCw=",
+  "xw/proof-8.woff": "19uy0NFqnXT1KwBhffD/0bXLYbJe5bj/3sDPTYmKmFI=",
   "xw/story-back.webp": "9q5QqYYFF51S4Dn2om6kvPdxqXz5FtGDP47UXKmBdZw="
 };
