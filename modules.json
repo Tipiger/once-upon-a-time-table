@@ -19,7 +19,7 @@
     },
     "theme": {
       "stylesheet": "western-print.css?v=oval-1",
-      "defaultFont": "wenkai"
+      "cardFont": "wenkai"
     }
   },
   {
@@ -38,8 +38,8 @@
       "endingFrame": "xw/frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css",
-      "defaultFont": "wenkai"
+      "stylesheet": "xw/wood.css?v=type-2",
+      "cardFont": "wenkai"
     }
   }
 ]

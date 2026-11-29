@@ -35,7 +35,7 @@ function renderCard(c, module, {back=false,action='',large=false,flip=false,inse
   const attr=action?' data-action="'+action+'" data-value="'+esc(c.id)+'"':'';
   const body=back?'<span>✧</span><span class="seal">'+(end?'☾':'✥')+'</span><strong>'+(end?'结局牌':'故事牌')+'</strong>':
     end?'<span class="kind">✧ '+esc(module.endingLabel||'结局')+' ✧</span><span class="sentence">'+esc(large ? c.textZh : (c.summaryZh || c.textZh))+'</span><span>❧</span>':
-    (c.interrupt?'<span class="interrupt">打断</span>':'')+
+    (c.interrupt?'<span class="interrupt"><span>打断</span></span>':'')+
     (insetArt?'':illustration(c, module, action === 'zoomArt'))+
     '<strong>'+esc(c.labelZh)+'</strong>';
   return '<'+tag+' class="'+cls+'"'+attr+'>'+body+(large && (back || insetArt)?inspectionFoil:'')+(action?inspectIcon:'')+'</'+tag+'>';
@@ -55,12 +55,7 @@ function applyArt(entry) {
    else root.style.removeProperty(cssName);
  }
  root.classList.toggle('printed-deck', Boolean(art.storyFrame));
- let choice;
- try {
-   choice = localStorage.getItem(moduleFontKey());
-   if (!choice && entry.id === 'once-upon-a-time-3e-core') choice = localStorage.getItem('story-table.font');
- } catch {}
- setFont(choice);
+ root.dataset.cardFont = entry.theme?.cardFont || 'wenkai';
 }
 function selectedEntry() { return modules.entries.find(e => e.id === selected); }
 function deckCounts(cards) {
@@ -665,7 +660,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=xiawu-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=type-2'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
@@ -710,29 +705,22 @@ window.addEventListener('pageshow',async e=>{if(e.persisted&&table){table=await 
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&table&&!busy){table=await g.updateSaved(key(table.id));render();}});
 const picker = document.getElementById('settings');
 let activeTheme;
-const moduleFontKey = () => 'story-table.font.' + activeTheme.id;
-function setFont(value) {
-  const preferred = ['wenkai', 'hei'].includes(value) ? value : activeTheme.theme?.defaultFont;
-  const font = preferred === 'hei' ? 'hei' : 'wenkai';
-  picker.querySelector('input[value="' + font + '"]').checked = true;
-  document.documentElement.dataset.font = font;
+const uiFontKey = 'story-table.ui-font';
+function setUiFont(value) {
+  const font = value === 'wenkai' ? 'wenkai' : 'hei';
+  document.documentElement.dataset.uiFont = font;
+  picker.querySelector('input[name="typeface"][value="' + font + '"]').checked = true;
 }
-async function openSettings() {
-  const entry = activeTheme;
-  const sample = document.getElementById('font-sample');
-  sample.replaceChildren();
-  document.getElementById('sample-module').textContent = entry.name;
+let savedUiFont;
+try { savedUiFont = localStorage.getItem(uiFontKey); } catch {}
+setUiFont(savedUiFont);
+function openSettings() {
   picker.showModal();
-  try {
-    const module = await modules.open(entry.id);
-    const example = module.cards.find(c => c.kind === 'story' && c.interrupt) || module.cards.find(c => c.kind === 'story');
-    if (example && picker.open && activeTheme === entry) sample.innerHTML = renderCard(example, module);
-  } catch (err) { sample.textContent = err.message; }
 }
 picker.addEventListener('change', event => {
   if (event.target.name !== 'typeface') return;
-  setFont(event.target.value);
-  try { localStorage.setItem(moduleFontKey(), event.target.value); } catch {}
+  setUiFont(event.target.value);
+  try { localStorage.setItem(uiFontKey, event.target.value); } catch {}
 });
 const themeKey = 'story-table.ui-theme';
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -759,6 +747,7 @@ picker.addEventListener('change', event => {
   try { localStorage.setItem(themeKey, themePreference); } catch {}
 });
 window.addEventListener('storage', event => {
+  if (event.key === uiFontKey || event.key === null) setUiFont(event.newValue);
   if (event.key === themeKey || event.key === null) setTheme(event.newValue);
 });
 async function startAssetCache() {
