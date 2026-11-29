@@ -1,15 +1,15 @@
 @font-face {
-  font-family: XwKaiyuanDeck;
-  src: url(kaiyuan-deck.woff2) format('woff2');
+  font-family: XwSongDeck;
+  src: url(song-deck.woff2) format('woff2');
   font-display: swap;
 }
 @font-face {
-  font-family: XwKaiyuanFull;
-  src: url(kaiyuan-full.woff2) format('woff2');
+  font-family: XwSongFull;
+  src: url(song-full.woff2) format('woff2');
   font-display: swap;
 }
-:root[data-card-font="kaiyuan"] {
-  --card-font: XwKaiyuanDeck, XwKaiyuanFull, KaiTi, serif;
+:root[data-card-font="noto-serif-sc"] {
+  --card-font: XwSongDeck, XwSongFull, "Songti SC", SimSun, serif;
 }
 /* The common transparent artwork is cut to the approved 471 × 909 wooden plaque. */
 :root[data-module="xiawu-liezhuan"] {
@@ -86,6 +86,13 @@
   line-break: strict;
   font-size: min(14cqw, 1.65rem);
   line-height: 1.5;
+}
+/* The short title sits at the center of the paper window. */
+.card.endface:not(.large) .sentence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .large.card.endface .sentence {
   font-size: min(8.6cqw, 2rem);
