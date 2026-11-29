@@ -1,4 +1,4 @@
-import { getReliefGL } from './relief-gl.mjs?v=oak-relief-2';
+import { getReliefGL } from './relief-gl.mjs?v=moon-inlay-1';
 
 import { createTasselMotion } from './tassel-motion.mjs?v=glint-1';
 
@@ -72,6 +72,8 @@ async function enableSurface(button,textures,surface,selector,backOnly=false) {
     const tilt=button.querySelector('.display-tilt'),turn=button.querySelector('.card-turn');
     const faces=[...turn.querySelectorAll(':scope > '+selector)];
     if(!reverse && !backOnly)for(const face of faces)face.style.backgroundImage='url('+JSON.stringify(picture.src)+')';
+    const pressedFoil = backOnly || surface.pressedFoil === true;
+    const cavityStrength = surface.cavityStrength ?? (reverse ? .34 : 0);
     let gpu=getReliefGL(picture,map,surface.encodingDepth,atlas,surface.tassel?.bounds,reverse);
     const swing = atlas && (!gpu || gpu.hasTassel) ? createTasselMotion() : null;
     let worker=null,ready=false,busy=false,frame=0,until=0,submitted='',latest=null;
@@ -122,7 +124,7 @@ async function enableSurface(button,textures,surface,selector,backOnly=false) {
       const key=[back,yaw.toFixed(4),pitch.toFixed(4),shine.toFixed(2),width,height,w].join('/');
       const bends = (gpu || worker) && swing ? swing(time, angle + pitch * .38) : null;
       if (bends && !frame) frame=requestAnimationFrame(paint);
-      latest={w,h,width,height,back,pressedFoil:backOnly,surfaceHeight:surface.surfaceHeight ?? 0,yaw,pitch,shine,bends,
+      latest={w,h,width,height,back,pressedFoil,cavityStrength,surfaceHeight:surface.surfaceHeight ?? 0,yaw,pitch,shine,bends,
         key:bends ? key + '/' + bends.map(value=>value.toFixed(5)).join('/') : key};
       submit();
     }
@@ -142,7 +144,7 @@ async function enableSurface(button,textures,surface,selector,backOnly=false) {
     async function startWorker(){
       if(typeof Worker!=='function' || typeof OffscreenCanvas!=='function' || typeof createImageBitmap!=='function'){fallbackToArtwork();return;}
       try{
-        worker=new Worker(new URL('./relief-worker.mjs?v=oak-relief-2',import.meta.url),{type:'module'});
+        worker=new Worker(new URL('./relief-worker.mjs?v=moon-inlay-1',import.meta.url),{type:'module'});
         worker.onerror=fallbackToArtwork;
         worker.onmessage=({data})=>{
           if(data.error){fallbackToArtwork();return;}
@@ -174,7 +176,7 @@ async function enableSurface(button,textures,surface,selector,backOnly=false) {
         const transfer=[artwork,relief,silk,backArt,backMap].filter(Boolean);
         if(!worker || !button.isConnected){for(const bitmap of transfer)bitmap.close();return;}
         const accessory=silk ? {atlas:silk,bounds:surface.tassel.bounds} : null;
-        worker.postMessage({artwork,relief,depth:surface.encodingDepth,pressedFoil:backOnly,surfaceHeight:surface.surfaceHeight ?? 0,accessory,backArt,backMap,backSurfaceHeight:reverse?.surfaceHeight},transfer);
+        worker.postMessage({artwork,relief,depth:surface.encodingDepth,pressedFoil,cavityStrength,surfaceHeight:surface.surfaceHeight ?? 0,accessory,backArt,backMap,backSurfaceHeight:reverse?.surfaceHeight},transfer);
       }catch{fallbackToArtwork();}
     }
     function onContextLost(){

@@ -12,8 +12,11 @@
       "storyFrame": "western-story-frame.webp",
       "endingFrame": "western-ending-frame.webp",
       "coverSurface": {
-        "map": "western-cover-relief.png?v=castle-clouds-1",
-        "encodingDepth": 12,
+        "map": "western-cover-relief-96524b88d1c3.png",
+        "encodingDepth": 22,
+        "surfaceHeight": 7,
+        "pressedFoil": true,
+        "cavityStrength": 0.36,
         "artwork": "western-cover-detail.webp"
       },
       "backSurfaces": {

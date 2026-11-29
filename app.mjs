@@ -1,5 +1,5 @@
 import { inspectionEdge } from './inspection-edge.mjs?v=stable-turn-1';
-import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=oak-relief-2';
+import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=moon-inlay-1';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
 import { enableDisplayGesture } from './display-gesture.mjs?v=gallery-cleanup-1';
@@ -657,7 +657,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=oak-relief-2'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=moon-inlay-2'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(params.get('preview')==='module' && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

@@ -173,9 +173,8 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=nul
     const backTextures=reverse && [upload(0,reverse.picture),upload(1,reverse.map)];
     let boundSide=Boolean(reverse);
     gl.uniform1f(u.depth,depth);
-    gl.uniform1f(u.cavityStrength,reverse ? .34 : 0);
     gl.enable(gl.DEPTH_TEST);
-    cached={picture,map,depth,atlas,reverse,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends,back,surfaceHeight=0,pressedFoil=false}){
+    cached={picture,map,depth,atlas,reverse,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends,back,surfaceHeight=0,pressedFoil=false,cavityStrength=0}){
       if(backTextures && boundSide!==back){
         (back ? backTextures : frontTextures).forEach((texture,unit)=>{
           gl.activeTexture(gl.TEXTURE0+unit);
@@ -186,7 +185,8 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=nul
       if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(u.surfaceHeight,back ? reverse?.surfaceHeight ?? surfaceHeight : 0);
+      gl.uniform1f(u.surfaceHeight,(back && reverse) ? reverse.surfaceHeight : surfaceHeight);
+      gl.uniform1f(u.cavityStrength,cavityStrength);
       gl.uniform2f(u.faceSize,width,height);
       gl.uniform3f(u.view,Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.abs(Math.cos(yaw)*Math.cos(pitch)));
       gl.uniform1f(u.shine,shine);

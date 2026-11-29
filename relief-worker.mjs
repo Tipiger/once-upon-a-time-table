@@ -4,7 +4,7 @@ let front, back, canvas, context;
 self.onmessage=({data})=>{
   try {
     if(data.artwork){
-      const cavityStrength=data.backArt ? .34 : 0;
+      const cavityStrength=data.cavityStrength ?? 0;
       front=createReliefPainter(data.artwork,data.relief,data.depth,data.accessory,cavityStrength,data.surfaceHeight ?? 0,data.pressedFoil);
       back=data.backArt ? createReliefPainter(data.backArt,data.backMap,data.depth,null,cavityStrength,data.backSurfaceHeight) : front;
       canvas=new OffscreenCanvas(1,1);

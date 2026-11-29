@@ -123,6 +123,7 @@ const assetVersions = {
   "western-cover-detail.webp": "3iv3HF2/RYK8ovqC1H2n1aNfzAao3F7inLw+eUiAAa0=",
   "western-cover-gilt.png": "ZjBjL5p2M0TbMtB3ruGn6/uEO/NuIuM6NxxiIlkmWxE=",
   "western-cover-inlay.png": "A3jY6biIGNHnLTNvDNyVTaAiHaHwu/MZ52u8+e5yWjg=",
+  "western-cover-relief-96524b88d1c3.png": "llJLiNHDZOf80ZB8AWKvIjDfGHE9xbiqbmaobi2c3fI=",
   "western-cover-relief.png": "8x43wIj/hca1hIvEOCnVxdhnx2y6rB7RHMErhLD2JKg=",
   "western-cover-tracery.png": "Ku6Sseb8PvjzVyS8wJnVDBDv7auUmz9FJsy549UJZAM=",
   "western-cover.webp": "U0G5RS0g5w0yI21EctPy/D06m1uGQMtlMSiPHgDrrwM=",
