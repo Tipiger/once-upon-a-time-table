@@ -51,7 +51,7 @@
       }
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=wood-relief-1",
+      "stylesheet": "xw/wood.css?v=card-depth-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }

@@ -184,7 +184,7 @@ button.turnable, button.turnable:hover {
 .card-turn { display:block; position:absolute; inset:0; transform-style:preserve-3d; transition:transform .48s cubic-bezier(.2,.7,.24,1); }
 .card-turn > .card { position:absolute; inset:0; width:100%; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 .card-turn > .back { transform:rotateY(180deg); }
-.draw-dialog[data-revealed=false] .card-turn, .display-card[data-back=true] .card-turn { transform:rotateY(180deg); }
+.draw-dialog[data-revealed=false] .card-turn { transform:rotateY(180deg); }
 .display-card { width:min(78vw,350px,calc((100dvh - 175px)*.6437)); }
 
 body:has(.draw-dialog[open]) { overflow:hidden; }
@@ -263,67 +263,44 @@ button.reserve-stack.dragging { cursor:grabbing; z-index:1; }
   .draw-dialog[open] { animation:none; }
 }
 
-/* The fixed button holds three independent planes: inlaid art, face and reverse. */
-@property --foil-at {
-  syntax:"<percentage>"; inherits:true; initial-value:125%;
-}
-@property --drag-shine {
-  syntax:"<number>"; inherits:true; initial-value:0;
-}
-/* The light follows the same eased progress as the rotating face, including reversals. */
-@property --turn-progress {
-  syntax:"<number>"; inherits:true; initial-value:0;
-}
-.display-card .card-turn {
-  --turn-progress:0;
-  --edge-on:min(var(--turn-progress), calc(1 - var(--turn-progress)));
-  --light-at:calc(var(--foil-at) - var(--edge-on) * 242%);
-  transition-property:transform, --turn-progress;
-}
-.display-card[data-back=true] .card-turn { --turn-progress:1; }
-.display-card { touch-action:none; -webkit-touch-callout:none; --foil-at:125%; transition:--foil-at .32s ease-out, --drag-shine .22s; }
+.display-card { touch-action:none; -webkit-touch-callout:none; }
 button.display-card, button.display-card:hover { perspective:clamp(510px,135vw,650px); }
-.display-card.is-tilting { --drag-shine:.92; transition:none; }
 .display-card * { pointer-events:none; }
-.display-tilt {
-  position:absolute; inset:0; transform-style:preserve-3d;
-  transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
-  transition:transform .34s cubic-bezier(.16,.8,.22,1);
+.display-tilt { position:absolute; inset:0; transform-style:preserve-3d; }
+.display-card .card-turn { transition:none; will-change:transform; }
+/* The same depth locates the two faces and sets the width of their cut edge. */
+.display-card {
+  --card-depth:5px;
+  --face-z:calc(var(--card-depth) / 2);
+  --face-radius:2.8125% / 1.8103%;
+  --edge-material:linear-gradient(to bottom,#745434 0%,#d1aa70 15%,#f3dfb9 28%,#d4bd96 46%,#aa906c 59%,#e0c9a3 73%,#785b3f 100%);
 }
-.is-tilting .display-tilt { transition:none; }
-.display-card .card-turn > .card { width:100%; }
-.display-card .card-turn > .card:not(.back) { transform:translateZ(1px); }
-.display-card .card-turn > .back { transform:rotateY(180deg) translateZ(4px); }
-.display-card .card-turn > .card {
-  box-shadow:0 1px 0 #a28550, 0 2px 0 #665038, 0 3px 0 #4c392c, 0 14px 26px #110b0a70;
+.display-card[data-kind="cover"] {
+  --card-depth:9px;
+  --edge-material:linear-gradient(to bottom,#543721 0%,#dfb97a 12%,#6b4a31 21%,#ad8963 40%,#bfa27b 62%,#6e503a 83%,#d4ad77 91%,#513a29 100%);
 }
-.inset-illustration, .ending-rim {
-  display:block; position:absolute; inset:0; border-radius:9px; overflow:hidden;
+.edge-facet {
+  position:absolute; display:block; height:var(--card-depth);
+  transform:translate(-50%,-50%) rotateZ(var(--heading)) rotateX(90deg);
   backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  background:linear-gradient(rgb(0 0 0 / var(--shade)),rgb(0 0 0 / var(--shade))),var(--edge-material);
 }
-.inset-illustration { transform:translateZ(-3px); background:#5a412a; }
-.inset-illustration .story-art {
+.display-card .card-turn > .card { width:100%; border-radius:var(--face-radius); }
+.display-card .card-turn > .card:not(.back) { transform:translateZ(var(--face-z)); }
+.display-card .card-turn > .back { transform:rotateY(180deg) translateZ(var(--face-z)); }
+.display-card .card-turn > .card { box-shadow:0 7px 18px #110b0a42; }
+/* Clip the recessed picture inside its opaque front, including at grazing angles. */
+.display-card .inset-illustration {
   position:absolute; left:8%; top:13%; width:84%; height:69%;
-  object-fit:cover; transform:scale(1.12); border-radius:0;
+  overflow:hidden; border-radius:50%; background:#62492e;
 }
-/* The lip casts its shadow onto the recessed plane, behind the opening. */
+.display-card .storyface .inset-illustration > .story-art {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  border-radius:0; transform:scale(1.12);
+}
 .inset-illustration::after {
-  content:""; position:absolute; left:8%; top:13%; width:84%; height:69%; border-radius:50%;
-  box-shadow:inset 2px 5px 8px 1px #39220ec7, inset 0 0 2px 2px #50321cdc,
-    0 0 0 55px #654a2e;
-}
-.display-card .inset-illustration + .storyface {
-  --window:radial-gradient(ellipse 42% 34.5% at 50% 47.5%, transparent 98.7%, #000 99.5%);
-  -webkit-mask-image:var(--window); mask-image:var(--window);
-  background-image:radial-gradient(ellipse 42% 34.5% at 50% 47.5%, transparent 98%, #4a311c 99.8%, #b18c51 100.9%, #ead29a 101.4%, transparent 102%),var(--story-frame);
-}
-.ending-rim {
-  transform:translateZ(5px); background:var(--ending-frame) center / 100% 100%;
-  --rim:linear-gradient(#000 0 0) top / 100% 9% no-repeat,
-    linear-gradient(#000 0 0) bottom / 100% 6% no-repeat,
-    linear-gradient(#000 0 0) left / 5% 100% no-repeat,
-    linear-gradient(#000 0 0) right / 5% 100% no-repeat;
-  -webkit-mask:var(--rim); mask:var(--rim);
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 2px 5px 8px 1px #39220ec7, inset 0 0 2px 2px #50321c;
 }
 .printed-deck .display-card .endface::before {
   content:""; display:block; position:absolute; inset:8% 4% 5%; border:0; border-radius:4px; opacity:1;
@@ -331,31 +308,21 @@ button.display-card, button.display-card:hover { perspective:clamp(510px,135vw,6
 }
 /* Each reflective surface clips the same light band to its own printed texture. */
 .display-card .storyface { --foil-texture:var(--story-frame); }
-.display-card .ending-rim { --foil-texture:var(--ending-frame); }
+.display-card .endface { --foil-texture:var(--ending-frame); }
 .display-card .back { --foil-texture:var(--story-back); }
 .display-card .endback { --foil-texture:var(--ending-back); }
-.book-face::after {
-  content:""; display:block; position:absolute; inset:0; border:0; border-radius:inherit;
-  background:linear-gradient(115deg,transparent calc(var(--light-at) - 31%),#e5ab5b88 calc(var(--light-at) - 12%),
-    #fff0c8 var(--light-at),#d49b5299 calc(var(--light-at) + 9%),transparent calc(var(--light-at) + 27%));
-  -webkit-mask-image:var(--foil-texture); mask-image:var(--foil-texture);
-  mask-mode:luminance; -webkit-mask-size:100% 100%; mask-size:100% 100%;
-  mix-blend-mode:screen;
-  opacity:clamp(0, max(var(--drag-shine,0), calc(var(--edge-on) * 9)), .92);
-}
 .inspection-foil {
-  display:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit;
-  -webkit-mask-image:var(--foil-texture); mask-image:var(--foil-texture);
-  mask-mode:luminance; -webkit-mask-size:100% 100%; mask-size:100% 100%;
-  mix-blend-mode:screen;
-  opacity:clamp(0,max(var(--drag-shine,0),calc(var(--edge-on) * 9)),.92);
+  position:absolute; inset:0; overflow:hidden; border-radius:inherit;
+  -webkit-mask:var(--foil-texture) center / 100% 100%;
+  mask:var(--foil-texture) center / 100% 100%; mask-mode:luminance;
 }
-.printed-deck .display-card .inspection-foil { display:block; }
-.inspection-foil::before {
-  content:""; position:absolute; inset:-20% -80%;
+.inspection-foil > i {
+  position:absolute; inset:-20% -80%; opacity:.85;
   background:linear-gradient(115deg,transparent 36%,#e5ab5b88 45%,#fff0c8 50%,#d49b5299 54%,transparent 63%);
-  transform:translate3d(calc((var(--light-at) - 50%) * .66),0,0);
-  will-change:transform;
+  transform:translateX(56%); will-change:transform;
+}
+.display-card .endface .inspection-foil {
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,5% 9%,5% 94%,95% 94%,95% 9%,5% 9%);
 }
 .display-card .storyface > :is(strong,.interrupt), .display-card .back strong { z-index:1; }
 @media(prefers-reduced-motion:reduce) {
@@ -409,16 +376,16 @@ button.gallery-cover, button.gallery-cover:hover {
  fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; pointer-events:none;
 }
 .book-face {
- position:absolute; inset:0; border-radius:9px; backface-visibility:hidden;
- transform:translateZ(.65px); background:var(--cover) center / 100% 100%;
+ position:absolute; inset:0; border-radius:var(--face-radius); backface-visibility:hidden;
+ transform:translateZ(var(--face-z)); background:var(--cover) center / 100% 100%;
  --foil-texture:var(--cover); box-shadow:0 2px 3px #30243180,0 9px 18px #19131e45;
 }
-.book-reverse { transform:rotateY(180deg) translateZ(.65px); }
+.book-reverse { transform:rotateY(180deg) translateZ(var(--face-z)); }
 .relief-canvas {
  position:absolute; inset:0; width:100%; height:100%; border-radius:inherit;
  visibility:hidden;
 }
-.book-face:has(.relief-canvas)::after { display:none; }
+.book-face:has(.relief-canvas) .inspection-foil { display:none; }
 .deck-entry-copy { display:grid; justify-items:start; gap:.25rem; min-width:0; }
 .deck-entry-copy strong { font:700 clamp(1.15rem,5vw,1.5rem)/1.25 var(--card-font); overflow-wrap:anywhere; }
 .deck-entry-copy small { font-size:.8rem; }
@@ -459,16 +426,16 @@ button.gallery-cover, button.gallery-cover:hover {
 @media (prefers-reduced-motion:no-preference) {
  .inspection-entering { --arrival-time:480ms; }
  .inspection-entering .display-tilt { animation:inspection-arrive var(--arrival-time); }
- .inspection-entering .display-card { animation:inspection-glint var(--arrival-time); }
+ .inspection-entering .inspection-foil > i { animation:inspection-glint var(--arrival-time); }
 }
 @keyframes inspection-arrive {
- from { transform:rotateX(-5deg) rotateY(14deg) scale3d(.72,.72,.72); animation-timing-function:cubic-bezier(.16,.76,.32,1); }
- 40% { transform:rotateX(-5deg) rotateY(14deg) scale3d(1,1,1); animation-timing-function:cubic-bezier(.22,.67,.42,1); }
- to { transform:rotateX(0deg) rotateY(0deg) scale3d(1,1,1); }
+ from { transform:rotateY(14deg) scale3d(.72,.72,.72); animation-timing-function:cubic-bezier(.16,.76,.32,1); }
+ 40% { transform:rotateY(14deg) scale3d(1,1,1); animation-timing-function:cubic-bezier(.22,.67,.42,1); }
+ to { transform:rotateY(0deg) scale3d(1,1,1); }
 }
 @keyframes inspection-glint {
- from,40% { --drag-shine:.58; --foil-at:69%; animation-timing-function:cubic-bezier(.22,.67,.42,1); }
- to { --drag-shine:0; --foil-at:125%; }
+ from,40% { transform:translateX(15%); animation-timing-function:cubic-bezier(.22,.67,.42,1); }
+ to { transform:translateX(56%); }
 }
 
 /* Let the renderer measure the opening pose before revealing the card. */

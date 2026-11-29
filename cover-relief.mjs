@@ -96,7 +96,7 @@ async function enableSurface(button,textures,surface,selector) {
       if(!width || !height)return;
       const transform=getComputedStyle(tilt).transform;
       const m=new DOMMatrixReadOnly(transform==='none'?undefined:transform);
-      const flip=Math.PI*(parseFloat(getComputedStyle(turn).getPropertyValue('--turn-progress'))||0);
+      const flip=Math.PI*(turn.readInspectionTurn());
       const angle=Math.atan2(m.m31,m.m11)+flip,back=Math.cos(angle)<0;
       const yaw=angle-(back?Math.PI:0),pitch=-Math.atan2(m.m23,m.m22);
       // Use the displayed pose throughout drag, release and flip.
@@ -171,11 +171,7 @@ async function enableSurface(button,textures,surface,selector) {
     }
     if(gpu)gpu.canvas.addEventListener('webglcontextlost',onContextLost,{once:true});
     else startWorker();
-    for(const type of ['pointermove','pointerup','pointercancel','click','transitionrun'])button.addEventListener(type,refresh);
-    // Sample the settled side even if a slow frame skipped the second half of the flip.
-    turn.addEventListener('transitionend',event=>{
-      if(event.target===turn && event.propertyName==='--turn-progress')refresh();
-    });
+    for(const type of ['pointermove','pointerup','pointercancel','keydown'])button.addEventListener(type,refresh);
     const resize=new ResizeObserver(refresh);resize.observe(button);
     const cleanup=new MutationObserver(()=>{
       if(button.isConnected)return;

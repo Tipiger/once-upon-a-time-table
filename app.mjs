@@ -1,7 +1,8 @@
-import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=carving-3';
+import { inspectionEdge } from './inspection-edge.mjs?v=stable-turn-1';
+import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=stable-turn-1';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=glint-1';
+import { enableDisplayGesture } from './display-gesture.mjs?v=stable-turn-1';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');
@@ -28,7 +29,7 @@ function illustration(c, module, lazy) {
   const src = esc(new URL(c.image, new URL(module.entry.file, document.baseURI)).href);
   return '<img class="story-art" src="'+src+'" alt=""'+(lazy?' loading="lazy"':'')+'>';
 }
-const inspectionFoil='<i class="inspection-foil" aria-hidden="true"></i>';
+const inspectionFoil='<i class="inspection-foil" aria-hidden="true"><i></i></i>';
 function endingFaceText(card, module, large) {
   const text = large ? card.textZh : (card.summaryZh || card.textZh);
   return module.entry.theme?.endingLineBreaks === 'comma'
@@ -42,9 +43,9 @@ function renderCard(c, module, {back=false,action='',large=false,flip=false,inse
   const body=back?'<span>✧</span><span class="seal">'+(end?'☾':'✥')+'</span><strong>'+(end?'结局牌':'故事牌')+'</strong>':
     end?'<span class="kind">✧ '+esc(module.endingLabel||'结局')+' ✧</span><span class="sentence">'+esc(endingFaceText(c, module, large))+'</span><span>❧</span>':
     (c.interrupt?'<span class="interrupt"><span>打断</span></span>':'')+
-    (insetArt?'':illustration(c, module, action === 'zoomArt'))+
+    (insetArt?'<span class="inset-illustration">'+illustration(c,module,false)+'</span>':illustration(c, module, action === 'zoomArt'))+
     '<strong>'+esc(c.labelZh)+'</strong>';
-  return '<'+tag+' class="'+cls+'"'+attr+'>'+body+(large && (back || insetArt)?inspectionFoil:'')+(action?inspectIcon:'')+'</'+tag+'>';
+  return '<'+tag+' class="'+cls+'"'+attr+'>'+(large && !module.entry.art?.cardSurfaces && (back || insetArt || end)?inspectionFoil:'')+body+(action?inspectIcon:'')+'</'+tag+'>';
 }
 function applyArt(entry) {
  if (activeTheme?.id === entry.id) return;
@@ -135,30 +136,19 @@ function cardSides(id) {
 
 function inspectionFaces(c, module) {
  if (c.kind === 'cover') {
-   return '<span class="book-face"></span><span class="book-face book-reverse"></span>';
+   return '<span class="book-face">'+inspectionFoil+'</span><span class="book-face book-reverse">'+inspectionFoil+'</span>';
  }
  const layered = c.kind === 'story' && c.image && module.entry.art?.storyFrame && !module.entry.art?.cardSurfaces?.story;
- const inset = layered ? '<span class="inset-illustration">'+illustration(c, module, false)+'</span>' : '';
- const rim = c.kind === 'ending' && module.entry.art?.endingFrame ? '<span class="ending-rim">'+inspectionFoil+'</span>' : '';
- return inset+renderCard(c,module,{large:true,insetArt:layered})+rim+renderCard(c,module,{large:true,back:true});
+ return renderCard(c,module,{large:true,insetArt:layered})+renderCard(c,module,{large:true,back:true});
 }
 
 function showCardDisplay(c, module, title, back, actions='', note='') {
  app.inert=true;
  inspection.hidden=false;
- if (c.kind === 'cover' && module.entry.art?.coverView === 'flat') {
-   inspection.innerHTML='<section class="card-inspection" aria-label="'+esc(title)+'">'+pageHeader(back)+
-     '<div class="inspection-body"><div class="inspection-stage"><div class="flat-cover" tabindex="0" role="img" aria-label="'+
-     esc(module.entry.art.coverTitle || module.entry.name)+'" aria-description="双指缩放"></div></div></div></section>';
-   const cover=inspection.querySelector('.flat-cover');
-   enableDisplayGesture(cover, {flat:true});
-   cover.focus({preventScroll:true});
-   return;
- }
  inspection.innerHTML='<section class="card-inspection" aria-label="'+esc(title)+'">'+pageHeader(back)+
    '<div class="inspection-body"><div class="inspection-stage">'+
-   '<button type="button" class="turnable display-card" aria-description="轻点翻面，拖动倾斜，双指缩放" aria-label="'+esc(c.textZh || c.labelZh)+'，翻到牌背">'+
-   '<span class="display-tilt" aria-hidden="true"><span class="card-turn">'+inspectionFaces(c,module)+
+   '<button type="button" class="turnable display-card" data-kind="'+esc(c.kind)+'" aria-description="左右拖动，转过四十五度后松手翻面，双指缩放；键盘左右键翻面" aria-label="'+esc(c.textZh || c.labelZh)+'">'+
+   '<span class="display-tilt" aria-hidden="true"><span class="card-turn">'+inspectionEdge(module.entry.id)+inspectionFaces(c,module)+
    '</span></span></button></div><div class="inspection-controls">'+
    (note?'<p class="inspection-note">'+esc(note)+'</p>':'')+
    (actions?'<div class="actions">'+actions+'</div>':'')+'</div></div></section>';
@@ -667,7 +657,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=carving-3'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=card-depth-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
