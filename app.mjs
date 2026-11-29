@@ -2,7 +2,7 @@ import { inspectionEdge } from './inspection-edge.mjs?v=stable-turn-1';
 import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=oak-relief-2';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=oak-relief-2';
+import { enableDisplayGesture } from './display-gesture.mjs?v=gallery-cleanup-1';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');
@@ -153,7 +153,7 @@ function showCardDisplay(c, module, title, back, actions='', note='') {
    (note?'<p class="inspection-note">'+esc(note)+'</p>':'')+
    (actions?'<div class="actions">'+actions+'</div>':'')+'</div></div></section>';
  const display=inspection.querySelector('.display-card');
- enableDisplayGesture(display,sampleBack);
+ enableDisplayGesture(display);
  if(c.kind === 'cover') enableCoverRelief(display,module.entry.art);
  else enableCardRelief(display,module.entry.art,c.kind);
  display.focus({preventScroll:true});
@@ -436,7 +436,6 @@ function showHandDisplay(player) {
  }
 
 }
-let sampleBack=false;
 let previewDeck, previewCard, returnToCard, galleryKind='all';
 function rememberCard(id, action) {
  returnToCard={id, action, scrollY:app.scrollTop};
@@ -454,13 +453,12 @@ const galleryBackLabels = {home:'牌局首页',hand:'我的手牌',draw:'补牌�
 function hasTableReferrer() {
   if (!document.referrer || history.length < 2) return false;
   const from = new URL(document.referrer);
-  return from.origin === location.origin && from.pathname === location.pathname && !from.searchParams.has('preview');
+  return from.origin === location.origin && from.pathname === location.pathname && from.searchParams.get('preview')!=='module';
 }
 function renderArtPreview() {
   applyArt(previewDeck.entry);
   if (previewCard) {
-    showCardDisplay(previewCard,previewDeck,'卡牌大图',btn('closeArt',backArrow+'返回完整牌组','ghost'),
-      sampleBack ? btn('swapSample',previewCard.kind==='story'?'看结局牌背':'看故事牌背','soft') : '');
+    showCardDisplay(previewCard,previewDeck,'卡牌大图',btn('closeArt',backArrow+'返回完整牌组','ghost'));
     return;
   }
   const cards=previewDeck.cards;
@@ -557,12 +555,6 @@ async function act(a,v){
      previewCard={kind:'cover',labelZh:previewDeck.entry.name+'牌组封面'};
      return;
    }
-   if(a==='swapSample'){
-     const next=previewCard.kind==='story'?'ending':'story';
-     previewCard=previewDeck.cards.find(card=>card.kind===next);
-     return;
-   }
-   sampleBack=false;
    if(a==='zoomArt') rememberCard(v,'zoomArt');
    previewCard=a==='zoomArt' ? previewDeck.byId.get(v) : null;
    return;
@@ -667,14 +659,9 @@ async function init(){
  try{
    modules=catalog(await readJSON('./modules.json?v=oak-relief-2'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
-   if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
+   if(params.get('preview')==='module' && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
      previewDeck=await modules.open(modules.entries.some(e=>e.id===requested)?requested:selected);
-     const sample=params.get('back');
-     if(previewDeck.entry.art?.backSurfaces?.[sample] && ['story','ending'].includes(sample)){
-       sampleBack=true;
-       previewCard=previewDeck.cards.find(card=>card.kind===sample);
-     }
      page='art';render();return;
    }
    const prev=JSON.parse(localStorage.getItem(latest)||'null');
@@ -701,7 +688,6 @@ async function init(){
    }
    if(location.hash.startsWith('#deal='))await openPacket();
    render();
-   if(new URLSearchParams(location.search).get('preview')==='fonts')openSettings();
  }catch(err){app.textContent='牌桌未能打开：'+err.message;}
 }
 document.addEventListener('keydown',event=>{
