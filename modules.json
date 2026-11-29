@@ -35,11 +35,11 @@
       "storyBack": "xw/story-back.webp",
       "endingBack": "xw/ending-back.webp",
       "storyFrame": "xw/frame.webp",
-      "endingFrame": "xw/frame.webp"
+      "endingFrame": "xw/ending-frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=vertical-1",
-      "cardFont": "wenkai"
+      "stylesheet": "xw/wood.css?v=kaiyuan-1",
+      "cardFont": "kaiyuan"
     }
   }
 ]
