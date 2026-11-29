@@ -147,3 +147,15 @@
   pointer-events: none;
   background: url(cover-edge.svg) center / 100% 100% no-repeat;
 }
+
+/* Follow the timber silhouette and the hanging hole on both sides. The ink
+   and any story illustration sit above the rendered paper at native resolution. */
+.display-card .card { --wood-silhouette: var(--story-frame); }
+.display-card .card.endface { --wood-silhouette: var(--ending-frame); }
+.display-card .card.back { --wood-silhouette: var(--story-back); }
+.display-card .card.endback { --wood-silhouette: var(--ending-back); }
+.display-card .card .relief-canvas {
+  -webkit-mask: var(--wood-silhouette) center / 100% 100% no-repeat;
+  mask: var(--wood-silhouette) center / 100% 100% no-repeat;
+}
+.display-card .card:has(.relief-canvas) .inspection-foil { display: none; }
