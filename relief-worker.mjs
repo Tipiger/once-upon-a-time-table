@@ -1,10 +1,10 @@
-import { createReliefPainter } from './relief-surface.mjs';
+import { createReliefPainter } from './relief-surface.mjs?v=glint-1';
 
 let paint, canvas, context;
 self.onmessage=({data})=>{
   try {
     if(data.artwork){
-      paint=createReliefPainter(data.artwork,data.relief,data.depth);
+      paint=createReliefPainter(data.artwork,data.relief,data.depth,data.accessory);
       canvas=new OffscreenCanvas(1,1);
       context=canvas.getContext('2d',{alpha:false});
       self.postMessage({ready:true});

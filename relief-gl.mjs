@@ -36,6 +36,48 @@ void main() {
   gl_FragColor = vec4(texture2D(artwork,uv).rgb*diffuse + gold*vec3(1.,.84,.68),1.);
 }`;
 
+// The mask follows the original strands. The atlas supplies the bark and snow
+// previously hidden by them, including the corresponding relief height.
+const tasselSampling = `
+uniform sampler2D tasselAtlas;
+uniform vec4 tasselBounds;
+uniform vec2 atlasInset;
+uniform vec4 bends;
+uniform bool swinging;
+vec2 atlasUV(vec2 p) { return (p - tasselBounds.xy) / tasselBounds.zw; }
+bool inside(vec2 p) { return all(greaterThan(p,atlasInset)) && all(lessThan(p,1.-atlasInset)); }
+vec3 underMaterial(vec2 p) { return texture2D(tasselAtlas,vec2(.5+.5*p.x,p.y)).rgb; }
+vec2 restUV(vec2 uv,vec2 local) {
+  float t = local.y;
+  // Each joint contributes smoothly to the next. The small rise keeps the
+  // apparent length of the swinging bundle close to its rest length.
+  float dx = dot(bends,vec4(smoothstep(.045,.37,t),smoothstep(.15,.53,t),smoothstep(.465,.81,t),smoothstep(.64,.98,t)));
+  return uv + vec2(-dx, dx*dx*.5/max(.05,t*tasselBounds.w));
+}
+bool nearSilk(vec2 local) {
+  return swinging && local.y > .045 && local.y < 1. && local.x > -.65 && local.x < 1.65;
+}
+vec4 surfaceMaterial(vec2 uv) {
+  vec2 local=atlasUV(uv);
+  if (!nearSilk(local)) return texture2D(relief,uv);
+  vec2 src=restUV(uv,local), silk=atlasUV(src);
+  vec4 base=texture2D(relief,uv);
+  if (inside(local)) base.rg=underMaterial(local).rb;
+  float mask=inside(silk) ? underMaterial(silk).g : 0.;
+  return mix(texture2D(relief,uv),mix(base,texture2D(relief,src),mask),smoothstep(0.,.002,abs(src.x-uv.x)));
+}
+`;
+const tasselColor = `
+vec3 surfaceColor(vec2 uv) {
+  vec2 local=atlasUV(uv);
+  if (!nearSilk(local)) return texture2D(artwork,uv).rgb;
+  vec2 src=restUV(uv,local), silk=atlasUV(src);
+  vec3 base=inside(local) ? texture2D(tasselAtlas,vec2(local.x*.5,local.y)).rgb : texture2D(artwork,uv).rgb;
+  float mask=inside(silk) ? underMaterial(silk).g : 0.;
+  return mix(texture2D(artwork,uv).rgb,mix(base,texture2D(artwork,src).rgb,mask),smoothstep(0.,.002,abs(src.x-uv.x)));
+}
+`;
+
 function compile(gl,type,source) {
   const shader=gl.createShader(type);
   gl.shaderSource(shader,source);
@@ -67,8 +109,8 @@ function mesh(gl,program,aspect) {
 }
 
 let cached;
-export function getReliefGL(picture,map,depth) {
-  if(cached?.picture===picture && cached.map===map && cached.depth===depth && !cached.gl.isContextLost()) return cached;
+export function getReliefGL(picture,map,depth,atlas=null,bounds=null) {
+  if(cached?.picture===picture && cached.atlas===atlas && cached.map===map && cached.depth===depth && !cached.gl.isContextLost()) return cached;
   cached?.gl.getExtension('WEBGL_lose_context')?.loseContext();
   cached=null;
   const canvas=document.createElement('canvas');
@@ -77,18 +119,33 @@ export function getReliefGL(picture,map,depth) {
   if(!gl)return null;
   try{
     if(!gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS))throw Error('Vertex textures unavailable');
+    const hasTassel=Boolean(atlas && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)>=2);
     const p=gl.createProgram();
     for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
-      const shader=compile(gl,type,source);
+      let shaderSource=source;
+      if(hasTassel) {
+        shaderSource=source.replaceAll('texture2D(relief,','surfaceMaterial(')
+          .replace('texture2D(artwork,uv).rgb','surfaceColor(uv)')
+          .replace('void main()',tasselSampling+(type===gl.FRAGMENT_SHADER ? tasselColor : '')+'\nvoid main()');
+      }
+      const shader=compile(gl,type,shaderSource);
       gl.attachShader(p,shader);gl.deleteShader(shader);
     }
     gl.linkProgram(p);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
     const count=mesh(gl,p,map.naturalHeight/map.naturalWidth);
-    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine'].map(name=>[name,gl.getUniformLocation(p,name)]));
+    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine','tasselAtlas','tasselBounds','atlasInset','bends','swinging'].map(name=>[name,gl.getUniformLocation(p,name)]));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-    for(const [unit,image,sampler] of [[0,picture,u.artwork],[1,map,u.relief]]){
+    const textures=[[0,picture,u.artwork],[1,map,u.relief]];
+    if(hasTassel){
+      textures.push([2,atlas,u.tasselAtlas]);
+      const [x,y,w,h]=bounds;
+      // Keep bilinear samples inside their own tile in the packed atlas.
+      gl.uniform2f(u.atlasInset,.5/w,.5/h);
+      gl.uniform4f(u.tasselBounds,x/picture.naturalWidth,y/picture.naturalHeight,w/picture.naturalWidth,h/picture.naturalHeight);
+    }
+    for(const [unit,image,sampler] of textures){
       gl.activeTexture(gl.TEXTURE0+unit);
       gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
@@ -100,18 +157,23 @@ export function getReliefGL(picture,map,depth) {
     }
     gl.uniform1f(u.depth,depth);
     gl.enable(gl.DEPTH_TEST);
-    cached={picture,map,depth,canvas,gl,draw({width,height,w,h,yaw,pitch,shine}){
+    cached={picture,map,depth,atlas,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends}){
       if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(u.faceSize,width,height);
       gl.uniform3f(u.view,Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.abs(Math.cos(yaw)*Math.cos(pitch)));
       gl.uniform1f(u.shine,shine);
+      if(hasTassel){
+        gl.uniform1i(u.swinging,bends ? 1 : 0);
+        if(bends)gl.uniform4f(u.bends,...bends);
+      }
       gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
     }};
     return cached;
   }catch(error){
     gl.getExtension('WEBGL_lose_context')?.loseContext();
+    if(atlas)return getReliefGL(picture,map,depth);
     console.warn('Cover GPU rendering unavailable',error);
     return null;
   }

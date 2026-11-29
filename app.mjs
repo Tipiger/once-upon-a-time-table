@@ -1,7 +1,7 @@
-import { enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=relief-entry-2';
+import { enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=glint-1';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=xiawu-1';
+import { enableDisplayGesture } from './display-gesture.mjs?v=glint-1';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');
@@ -666,7 +666,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=plum-relief-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=glint-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

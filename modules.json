@@ -32,7 +32,11 @@
       "cover": "xw/cover.webp",
       "coverSurface": {
         "map": "xw/cover-relief.png",
-        "encodingDepth": 14
+        "encodingDepth": 14,
+        "tassel": {
+          "atlas": "xw/tassel-material.png?v=cord-1",
+          "bounds": [304, 280, 101, 350]
+        }
       },
       "coverTitle": "梅岭遗剑",
       "storyBack": "xw/story-back.webp",
@@ -41,7 +45,7 @@
       "endingFrame": "xw/ending-frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=plum-relief-1",
+      "stylesheet": "xw/wood.css?v=cover-edge-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }
