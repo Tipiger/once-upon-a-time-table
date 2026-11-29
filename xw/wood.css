@@ -1,3 +1,88 @@
+/* The common transparent artwork is cut to the approved 471 × 909 wooden plaque. */
 :root[data-module="xiawu-liezhuan"] {
   --wood-ratio: 471 / 909;
 }
+.card, button.turnable, button.turnable:hover, button.reserve-stack, button.reserve-stack:hover,
+.gallery-cover-art, .deck-entry-fan i, .flat-cover {
+  aspect-ratio: var(--wood-ratio);
+}
+.card, .display-card .card-turn > .card, .deck-entry-fan i,
+.gallery-cover-art, .reserve-stack i, button.draw-card {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+.card {
+  background: var(--story-frame) center / 100% 100% no-repeat;
+  color: #2c2019;
+}
+.card::before, .card::after, .printed-deck .display-card .endface::before,
+.ending-rim, .back > span, .back > strong {
+  display: none;
+}
+.card.back { background-image: var(--story-back); }
+.card.endback { background-image: var(--ending-back); }
+.card.storyface > strong {
+  top: 89.4%;
+  inset-inline: 6%;
+  width: 88%;
+  font-size: min(13.5cqi, 2.3rem);
+}
+.storyface .interrupt {
+  inset: 9.4% 9% auto auto;
+  width: 17%;
+  height: 21%;
+  display: grid;
+  place-content: center;
+  padding: 0 0 4%;
+  box-sizing: border-box;
+  writing-mode: vertical-rl;
+  transform: none;
+  background: #211d1a;
+  color: #fff4da;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
+  font-size: min(9cqi, 1.5rem);
+  letter-spacing: .06em;
+  z-index: 1;
+}
+.card.endface {
+  container-type: inline-size;
+  display: block;
+  padding: 0;
+  background-image: var(--ending-frame);
+}
+.endface > span:last-of-type { display: none; }
+.card.endface .kind {
+  position: absolute;
+  inset: 89.4% 0 auto;
+  transform: translateY(-50%);
+  font-size: min(11cqi, 1.65rem);
+}
+.card.endface .sentence {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 13% 12% 22%;
+  padding: 0;
+  font-size: min(14cqi, 1.65rem);
+  text-align: center;
+}
+.large.card.endface .sentence {
+  font-size: min(7.8cqi, 1.7rem);
+  line-height: 1.6;
+}
+.inspection-stage .display-card, .flat-cover {
+  width: min(94vw, calc((100dvh - 154px) * .51815));
+  width: min(94cqw, calc(95cqh * .51815));
+}
+.flat-cover {
+  background: var(--cover) center / contain no-repeat;
+  touch-action: none;
+  transform: scale(var(--card-zoom, 1));
+}
+.reserve-edge {
+  background: #603d30;
+  mask: var(--story-back) center / 100% 100%;
+}
+.reserve-stack i.reserve-back { background-color: transparent; }

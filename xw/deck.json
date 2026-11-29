@@ -1,0 +1,757 @@
+{
+  "moduleId": "xiawu-liezhuan",
+  "cards": [
+    {
+      "id": "S01",
+      "kind": "story",
+      "labelZh": "良药"
+    },
+    {
+      "id": "S02",
+      "kind": "story",
+      "labelZh": "毒"
+    },
+    {
+      "id": "S03",
+      "kind": "story",
+      "labelZh": "秘籍"
+    },
+    {
+      "id": "S04",
+      "kind": "story",
+      "labelZh": "酒"
+    },
+    {
+      "id": "S05",
+      "kind": "story",
+      "labelZh": "食物"
+    },
+    {
+      "id": "S06",
+      "kind": "story",
+      "labelZh": "兵器"
+    },
+    {
+      "id": "S07",
+      "kind": "story",
+      "labelZh": "甲胄"
+    },
+    {
+      "id": "S08",
+      "kind": "story",
+      "labelZh": "钥匙"
+    },
+    {
+      "id": "S09",
+      "kind": "story",
+      "labelZh": "暗器"
+    },
+    {
+      "id": "S10",
+      "kind": "story",
+      "labelZh": "信物"
+    },
+    {
+      "id": "S11",
+      "kind": "story",
+      "labelZh": "画卷"
+    },
+    {
+      "id": "S12",
+      "kind": "story",
+      "labelZh": "门"
+    },
+    {
+      "id": "S13",
+      "kind": "story",
+      "labelZh": "胎记"
+    },
+    {
+      "id": "S14",
+      "kind": "story",
+      "labelZh": "书信"
+    },
+    {
+      "id": "S15",
+      "kind": "story",
+      "labelZh": "锦囊"
+    },
+    {
+      "id": "S16",
+      "kind": "story",
+      "labelZh": "轻功"
+    },
+    {
+      "id": "S17",
+      "kind": "story",
+      "labelZh": "门规"
+    },
+    {
+      "id": "S18",
+      "kind": "story",
+      "labelZh": "飘雪"
+    },
+    {
+      "id": "S19",
+      "kind": "story",
+      "labelZh": "降雨"
+    },
+    {
+      "id": "S20",
+      "kind": "story",
+      "labelZh": "起雾"
+    },
+    {
+      "id": "S21",
+      "kind": "story",
+      "labelZh": "月夜"
+    },
+    {
+      "id": "S22",
+      "kind": "story",
+      "labelZh": "船"
+    },
+    {
+      "id": "S23",
+      "kind": "story",
+      "labelZh": "马"
+    },
+    {
+      "id": "S24",
+      "kind": "story",
+      "labelZh": "信鸽",
+      "interrupt": true
+    },
+    {
+      "id": "S25",
+      "kind": "story",
+      "labelZh": "密道"
+    },
+    {
+      "id": "S26",
+      "kind": "story",
+      "labelZh": "暗杀"
+    },
+    {
+      "id": "S27",
+      "kind": "story",
+      "labelZh": "易容"
+    },
+    {
+      "id": "S28",
+      "kind": "story",
+      "labelZh": "解毒"
+    },
+    {
+      "id": "S29",
+      "kind": "story",
+      "labelZh": "通缉"
+    },
+    {
+      "id": "S30",
+      "kind": "story",
+      "labelZh": "密谋"
+    },
+    {
+      "id": "S31",
+      "kind": "story",
+      "labelZh": "受伤"
+    },
+    {
+      "id": "S32",
+      "kind": "story",
+      "labelZh": "传授"
+    },
+    {
+      "id": "S33",
+      "kind": "story",
+      "labelZh": "跌落"
+    },
+    {
+      "id": "S34",
+      "kind": "story",
+      "labelZh": "跟踪"
+    },
+    {
+      "id": "S35",
+      "kind": "story",
+      "labelZh": "获救"
+    },
+    {
+      "id": "S36",
+      "kind": "story",
+      "labelZh": "失忆"
+    },
+    {
+      "id": "S37",
+      "kind": "story",
+      "labelZh": "囚禁"
+    },
+    {
+      "id": "S38",
+      "kind": "story",
+      "labelZh": "收徒"
+    },
+    {
+      "id": "S39",
+      "kind": "story",
+      "labelZh": "切磋"
+    },
+    {
+      "id": "S40",
+      "kind": "story",
+      "labelZh": "走火入魔"
+    },
+    {
+      "id": "S41",
+      "kind": "story",
+      "labelZh": "金盆洗手"
+    },
+    {
+      "id": "S42",
+      "kind": "story",
+      "labelZh": "假死"
+    },
+    {
+      "id": "S43",
+      "kind": "story",
+      "labelZh": "追杀"
+    },
+    {
+      "id": "S44",
+      "kind": "story",
+      "labelZh": "闭关"
+    },
+    {
+      "id": "S45",
+      "kind": "story",
+      "labelZh": "押镖"
+    },
+    {
+      "id": "S46",
+      "kind": "story",
+      "labelZh": "伪造"
+    },
+    {
+      "id": "S47",
+      "kind": "story",
+      "labelZh": "比武招亲"
+    },
+    {
+      "id": "S48",
+      "kind": "story",
+      "labelZh": "双亲"
+    },
+    {
+      "id": "S49",
+      "kind": "story",
+      "labelZh": "同门"
+    },
+    {
+      "id": "S50",
+      "kind": "story",
+      "labelZh": "子女"
+    },
+    {
+      "id": "S51",
+      "kind": "story",
+      "labelZh": "兄弟/姐妹"
+    },
+    {
+      "id": "S52",
+      "kind": "story",
+      "labelZh": "孤儿"
+    },
+    {
+      "id": "S53",
+      "kind": "story",
+      "labelZh": "老翁"
+    },
+    {
+      "id": "S54",
+      "kind": "story",
+      "labelZh": "老妪"
+    },
+    {
+      "id": "S55",
+      "kind": "story",
+      "labelZh": "山谷"
+    },
+    {
+      "id": "S56",
+      "kind": "story",
+      "labelZh": "山顶"
+    },
+    {
+      "id": "S57",
+      "kind": "story",
+      "labelZh": "山洞"
+    },
+    {
+      "id": "S58",
+      "kind": "story",
+      "labelZh": "悬崖"
+    },
+    {
+      "id": "S59",
+      "kind": "story",
+      "labelZh": "河"
+    },
+    {
+      "id": "S60",
+      "kind": "story",
+      "labelZh": "村落"
+    },
+    {
+      "id": "S61",
+      "kind": "story",
+      "labelZh": "码头"
+    },
+    {
+      "id": "S62",
+      "kind": "story",
+      "labelZh": "岛"
+    },
+    {
+      "id": "S63",
+      "kind": "story",
+      "labelZh": "沙漠"
+    },
+    {
+      "id": "S64",
+      "kind": "story",
+      "labelZh": "集市"
+    },
+    {
+      "id": "S65",
+      "kind": "story",
+      "labelZh": "店铺"
+    },
+    {
+      "id": "S66",
+      "kind": "story",
+      "labelZh": "牢房"
+    },
+    {
+      "id": "S67",
+      "kind": "story",
+      "labelZh": "宫殿"
+    },
+    {
+      "id": "S68",
+      "kind": "story",
+      "labelZh": "竹林"
+    },
+    {
+      "id": "S69",
+      "kind": "story",
+      "labelZh": "雪地"
+    },
+    {
+      "id": "S70",
+      "kind": "story",
+      "labelZh": "客栈"
+    },
+    {
+      "id": "S71",
+      "kind": "story",
+      "labelZh": "破庙"
+    },
+    {
+      "id": "S72",
+      "kind": "story",
+      "labelZh": "衙门"
+    },
+    {
+      "id": "S73",
+      "kind": "story",
+      "labelZh": "禁地"
+    },
+    {
+      "id": "S74",
+      "kind": "story",
+      "labelZh": "当铺"
+    },
+    {
+      "id": "S75",
+      "kind": "story",
+      "labelZh": "古墓"
+    },
+    {
+      "id": "S76",
+      "kind": "story",
+      "labelZh": "乞丐"
+    },
+    {
+      "id": "S77",
+      "kind": "story",
+      "labelZh": "掌门"
+    },
+    {
+      "id": "S78",
+      "kind": "story",
+      "labelZh": "师父"
+    },
+    {
+      "id": "S79",
+      "kind": "story",
+      "labelZh": "弟子"
+    },
+    {
+      "id": "S80",
+      "kind": "story",
+      "labelZh": "刺客"
+    },
+    {
+      "id": "S81",
+      "kind": "story",
+      "labelZh": "掌柜"
+    },
+    {
+      "id": "S82",
+      "kind": "story",
+      "labelZh": "车夫"
+    },
+    {
+      "id": "S83",
+      "kind": "story",
+      "labelZh": "武林盟主"
+    },
+    {
+      "id": "S84",
+      "kind": "story",
+      "labelZh": "邪道头目"
+    },
+    {
+      "id": "S85",
+      "kind": "story",
+      "labelZh": "恩人"
+    },
+    {
+      "id": "S86",
+      "kind": "story",
+      "labelZh": "郎中"
+    },
+    {
+      "id": "S87",
+      "kind": "story",
+      "labelZh": "店小二"
+    },
+    {
+      "id": "S88",
+      "kind": "story",
+      "labelZh": "大侠"
+    },
+    {
+      "id": "S89",
+      "kind": "story",
+      "labelZh": "算命的"
+    },
+    {
+      "id": "S90",
+      "kind": "story",
+      "labelZh": "讨饭"
+    },
+    {
+      "id": "S91",
+      "kind": "story",
+      "labelZh": "阴险"
+    },
+    {
+      "id": "S92",
+      "kind": "story",
+      "labelZh": "侠义"
+    },
+    {
+      "id": "S93",
+      "kind": "story",
+      "labelZh": "豪迈"
+    },
+    {
+      "id": "S94",
+      "kind": "story",
+      "labelZh": "乐善好施"
+    },
+    {
+      "id": "S95",
+      "kind": "story",
+      "labelZh": "一夫当关"
+    },
+    {
+      "id": "S96",
+      "kind": "story",
+      "labelZh": "手无缚鸡"
+    },
+    {
+      "id": "S97",
+      "kind": "story",
+      "labelZh": "见利忘义"
+    },
+    {
+      "id": "S98",
+      "kind": "story",
+      "labelZh": "来历不明"
+    },
+    {
+      "id": "S99",
+      "kind": "story",
+      "labelZh": "深藏不露"
+    },
+    {
+      "id": "S100",
+      "kind": "story",
+      "labelZh": "嫉恶如仇"
+    },
+    {
+      "id": "S101",
+      "kind": "story",
+      "labelZh": "价值连城"
+    },
+    {
+      "id": "E01",
+      "kind": "ending",
+      "summaryZh": "儿时梦想",
+      "textZh": "他终于实现了儿时的梦想"
+    },
+    {
+      "id": "E02",
+      "kind": "ending",
+      "summaryZh": "折刃归隐",
+      "textZh": "为此他折断了手中的兵刃，从此退隐江湖，不问世事。"
+    },
+    {
+      "id": "E03",
+      "kind": "ending",
+      "summaryZh": "重返师门",
+      "textZh": "他终于回到了阔别多年的师门，与同门师兄弟团聚。"
+    },
+    {
+      "id": "E04",
+      "kind": "ending",
+      "summaryZh": "冰释前嫌",
+      "textZh": "恩怨既了，两人就此冰释前嫌，结为异姓兄弟。"
+    },
+    {
+      "id": "E05",
+      "kind": "ending",
+      "summaryZh": "物归原主",
+      "textZh": "于是他将此物物归原主，了却了一桩多年的心愿。"
+    },
+    {
+      "id": "E06",
+      "kind": "ending",
+      "summaryZh": "宝沉江底",
+      "textZh": "这件宝物就此沉入江底，再也没有人能够找到它。"
+    },
+    {
+      "id": "E07",
+      "kind": "ending",
+      "summaryZh": "临终托付",
+      "textZh": "临终前，他把它交给了自己最信得过的人"
+    },
+    {
+      "id": "E08",
+      "kind": "ending",
+      "summaryZh": "秘籍在侧",
+      "textZh": "众人这才恍然大悟，原来真正的秘籍一直近在眼前。"
+    },
+    {
+      "id": "E09",
+      "kind": "ending",
+      "summaryZh": "门派得名",
+      "textZh": "这便是后来名震天下的那座门派名字的由来。"
+    },
+    {
+      "id": "E10",
+      "kind": "ending",
+      "summaryZh": "新立门规",
+      "textZh": "这条特别的门规就此立下，代代相传，至今无人敢违。"
+    },
+    {
+      "id": "E11",
+      "kind": "ending",
+      "summaryZh": "逐出师门",
+      "textZh": "恶人终于自食恶果，被废去武功，逐出了师门。"
+    },
+    {
+      "id": "E12",
+      "kind": "ending",
+      "summaryZh": "江湖老话",
+      "textZh": "这正应了江湖上的那句老话：害人之心不可有，防人之心不可无。"
+    },
+    {
+      "id": "E13",
+      "kind": "ending",
+      "summaryZh": "饮尽风雪",
+      "textZh": "他饮尽了杯中最后一口烈酒，转身走入了风雪之中。"
+    },
+    {
+      "id": "E14",
+      "kind": "ending",
+      "summaryZh": "敬重无名",
+      "textZh": "从此以后，他再也不敢小瞧天下任何一位无名之辈。"
+    },
+    {
+      "id": "E15",
+      "kind": "ending",
+      "summaryZh": "荒唐救命",
+      "textZh": "直到此刻他才明白，当年那个看似荒唐的决定，竟救了自己一命。"
+    },
+    {
+      "id": "E16",
+      "kind": "ending",
+      "summaryZh": "代遂遗愿",
+      "textZh": "他替那个人完成了有生之年未能了却的遗愿。他终于替那个人了却了最后一桩心愿"
+    },
+    {
+      "id": "E17",
+      "kind": "ending",
+      "summaryZh": "一念之仁",
+      "textZh": "正是因为他当初的一念之仁，才换来了今日的绝处逢生。"
+    },
+    {
+      "id": "E18",
+      "kind": "ending",
+      "summaryZh": "预言成真",
+      "textZh": "当年的预言，竟以一种谁也没想到的方式应验了。"
+    },
+    {
+      "id": "E19",
+      "kind": "ending",
+      "summaryZh": "各得其所",
+      "textZh": "绕了一大圈，这件东西最终还是回到了最该拥有它的人手里。"
+    },
+    {
+      "id": "E20",
+      "kind": "ending",
+      "summaryZh": "释然一笑",
+      "textZh": "他轻轻合上双眼，嘴角露出了一丝释然的微笑。"
+    },
+    {
+      "id": "E21",
+      "kind": "ending",
+      "summaryZh": "看淡虚名",
+      "textZh": "所有的荣华富贵与武林虚名，在这一刻都显得微不足道。"
+    },
+    {
+      "id": "E22",
+      "kind": "ending",
+      "summaryZh": "卸下重担",
+      "textZh": "他放下了背负多年的重担，只觉得从未如此轻松过。"
+    },
+    {
+      "id": "E23",
+      "kind": "ending",
+      "summaryZh": "剑未出鞘",
+      "textZh": "剑未出鞘，胜负已分，他终于领悟了不战而屈人之兵的境界。"
+    },
+    {
+      "id": "E24",
+      "kind": "ending",
+      "summaryZh": "废墟见证",
+      "textZh": "人们在废墟中找到了它，它成了那场惊天动地之战唯一的见证。"
+    },
+    {
+      "id": "E25",
+      "kind": "ending",
+      "summaryZh": "少年拾遗",
+      "textZh": "若干年后，一个路过的少年无意中拾起了它，新的故事就此开始。"
+    },
+    {
+      "id": "E26",
+      "kind": "ending",
+      "summaryZh": "解开秘密",
+      "textZh": "它真正秘密，直到这一刻才算真正被解开。"
+    },
+    {
+      "id": "E27",
+      "kind": "ending",
+      "summaryZh": "隐入人海",
+      "textZh": "他背对着众人挥了挥手，身影很快便融入了熙熙攘攘的集市。"
+    },
+    {
+      "id": "E28",
+      "kind": "ending",
+      "summaryZh": "第一落败",
+      "textZh": "他争了一辈子的天下第一，到头来却输给了一个根本不懂武功的人。"
+    },
+    {
+      "id": "E29",
+      "kind": "ending",
+      "summaryZh": "焚尽恩仇",
+      "textZh": "他把那张写满恩怨的名单扔进了火盆，火光映照着他平静的脸。"
+    },
+    {
+      "id": "E30",
+      "kind": "ending",
+      "summaryZh": "市井掌柜",
+      "textZh": "从此江湖上少了一个令人闻风丧胆的传说，市井里多了一个爱笑的掌柜。"
+    },
+    {
+      "id": "E31",
+      "kind": "ending",
+      "summaryZh": "幕后执棋",
+      "textZh": "那个看似最不起眼的人，才是整场风波背后真正的执棋者。"
+    },
+    {
+      "id": "E32",
+      "kind": "ending",
+      "summaryZh": "旧物无名",
+      "textZh": "多年以后，有人在古董铺的角落里翻出了它，却再也无人识得它的来历。"
+    },
+    {
+      "id": "E33",
+      "kind": "ending",
+      "summaryZh": "代代相传",
+      "textZh": "尽管主人早已不在，它依然代代相传，见证着新的恩怨。"
+    },
+    {
+      "id": "E34",
+      "kind": "ending",
+      "summaryZh": "封存秘密",
+      "textZh": "当那扇门缓缓关闭，所有的秘密都永远留在了黑暗里。"
+    },
+    {
+      "id": "E35",
+      "kind": "ending",
+      "summaryZh": "一物两分",
+      "textZh": "它碎成两半，各自被带往了天涯海角，此生再无重圆之日。"
+    },
+    {
+      "id": "E36",
+      "kind": "ending",
+      "summaryZh": "重回故地",
+      "textZh": "一把大火烧光了这里的一切，他也终于决定回到那个最初的地方。"
+    },
+    {
+      "id": "E37",
+      "kind": "ending",
+      "summaryZh": "大漠双骑",
+      "textZh": "两骑一前一后地奔向了大漠深处。"
+    },
+    {
+      "id": "E38",
+      "kind": "ending",
+      "summaryZh": "止剑留情",
+      "textZh": "这一剑终究没有刺出，因为有些东西比个人的恩怨重得多。"
+    },
+    {
+      "id": "E39",
+      "kind": "ending",
+      "summaryZh": "立誓封剑",
+      "textZh": "因此他立下誓言，不再会拔出手中的剑。"
+    },
+    {
+      "id": "E40",
+      "kind": "ending",
+      "summaryZh": "如愿而活",
+      "textZh": "尽管武功全废，他却过上了真正想过的生活"
+    },
+    {
+      "id": "E41",
+      "kind": "ending",
+      "summaryZh": "武功尽失",
+      "textZh": "他最终因走火入魔，武功尽失而成为一个凡人"
+    }
+  ]
+}
