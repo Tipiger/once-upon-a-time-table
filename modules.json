@@ -42,10 +42,16 @@
       "storyBack": "xw/story-back.webp",
       "endingBack": "xw/ending-back.webp",
       "storyFrame": "xw/frame.webp",
-      "endingFrame": "xw/ending-frame.webp"
+      "endingFrame": "xw/ending-frame.webp",
+      "cardSurfaces": {
+        "encodingDepth": 15,
+        "backSurfaceHeight": 14,
+        "story": { "front": "xw/frame-relief.png?v=carving-2", "back": "xw/story-back-relief.png?v=carving-3" },
+        "ending": { "front": "xw/ending-frame-relief.png?v=carving-2", "back": "xw/ending-back-relief.png?v=carving-3" }
+      }
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=cover-edge-1",
+      "stylesheet": "xw/wood.css?v=wood-relief-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }

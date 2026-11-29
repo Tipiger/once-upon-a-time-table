@@ -5,12 +5,12 @@ attribute vec2 uv;
 uniform sampler2D relief;
 uniform vec2 faceSize;
 uniform vec3 view;
-uniform float depth;
+uniform float depth, surfaceHeight;
 varying highp vec2 surfaceUV;
 void main() {
   surfaceUV = uv;
   vec2 edge = min(uv, 1.-uv);
-  float z = texture2D(relief, uv).r * depth * smoothstep(0.,.008,min(edge.x,edge.y));
+  float z = (texture2D(relief, uv).r * depth - surfaceHeight) * smoothstep(0.,.008,min(edge.x,edge.y));
   vec2 projected = uv + (view.xy / max(.6, view.z)) * z / faceSize;
   gl_Position = vec4(projected * vec2(2., -2.) + vec2(-1., 1.), -z/(depth+1.), 1.);
 }`;
@@ -19,7 +19,7 @@ precision highp float;
 uniform sampler2D artwork, relief;
 uniform vec2 faceSize;
 uniform vec3 view;
-uniform float depth, shine;
+uniform float depth, shine, cavityStrength;
 varying highp vec2 surfaceUV;
 void main() {
   vec2 uv = surfaceUV;
@@ -32,7 +32,9 @@ void main() {
   float diffuse = 1.+.58*(dot(normal, light)-light.z);
   float specular = pow(max(dot(normal,normalize(light+vec3(-view.xy,view.z))),0.),16.);
   float band = max(0.,1.-abs(uv.x+.35*uv.y-.65+view.x*.92-view.y*.45)*2.4);
-  float gold = texture2D(relief,uv).g * specular * band * (.13+.65*shine);
+  vec4 material = texture2D(relief,uv);
+  diffuse *= 1. - cavityStrength * material.b;
+  float gold = material.g * specular * band * (.13+.65*shine);
   gl_FragColor = vec4(texture2D(artwork,uv).rgb*diffuse + gold*vec3(1.,.84,.68),1.);
 }`;
 
@@ -109,8 +111,8 @@ function mesh(gl,program,aspect) {
 }
 
 let cached;
-export function getReliefGL(picture,map,depth,atlas=null,bounds=null) {
-  if(cached?.picture===picture && cached.atlas===atlas && cached.map===map && cached.depth===depth && !cached.gl.isContextLost()) return cached;
+export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=null) {
+  if(cached?.picture===picture && cached.atlas===atlas && cached.map===map && cached.reverse===reverse && cached.depth===depth && !cached.gl.isContextLost()) return cached;
   cached?.gl.getExtension('WEBGL_lose_context')?.loseContext();
   cached=null;
   const canvas=document.createElement('canvas');
@@ -135,7 +137,7 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null) {
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
     const count=mesh(gl,p,map.naturalHeight/map.naturalWidth);
-    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine','tasselAtlas','tasselBounds','atlasInset','bends','swinging'].map(name=>[name,gl.getUniformLocation(p,name)]));
+    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine','tasselAtlas','tasselBounds','atlasInset','bends','swinging','cavityStrength','surfaceHeight'].map(name=>[name,gl.getUniformLocation(p,name)]));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     const textures=[[0,picture,u.artwork],[1,map,u.relief]];
     if(hasTassel){
@@ -145,22 +147,38 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null) {
       gl.uniform2f(u.atlasInset,.5/w,.5/h);
       gl.uniform4f(u.tasselBounds,x/picture.naturalWidth,y/picture.naturalHeight,w/picture.naturalWidth,h/picture.naturalHeight);
     }
-    for(const [unit,image,sampler] of textures){
+    function upload(unit,image){
       gl.activeTexture(gl.TEXTURE0+unit);
-      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      const texture=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);
-      gl.uniform1i(sampler,unit);
+      return texture;
     }
+    const frontTextures=textures.map(([unit,image,sampler])=>{
+      gl.uniform1i(sampler,unit);
+      return upload(unit,image);
+    });
+    const backTextures=reverse && [upload(0,reverse.picture),upload(1,reverse.map)];
+    let boundSide=Boolean(reverse);
     gl.uniform1f(u.depth,depth);
+    gl.uniform1f(u.cavityStrength,reverse ? .34 : 0);
     gl.enable(gl.DEPTH_TEST);
-    cached={picture,map,depth,atlas,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends}){
+    cached={picture,map,depth,atlas,reverse,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends,back}){
+      if(backTextures && boundSide!==back){
+        (back ? backTextures : frontTextures).forEach((texture,unit)=>{
+          gl.activeTexture(gl.TEXTURE0+unit);
+          gl.bindTexture(gl.TEXTURE_2D,texture);
+        });
+        boundSide=back;
+      }
       if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(u.surfaceHeight,back ? reverse?.surfaceHeight ?? 0 : 0);
       gl.uniform2f(u.faceSize,width,height);
       gl.uniform3f(u.view,Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.abs(Math.cos(yaw)*Math.cos(pitch)));
       gl.uniform1f(u.shine,shine);

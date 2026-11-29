@@ -8,7 +8,7 @@ function readPixels(image,w,h) {
   return ctx.getImageData(0,0,w,h).data;
 }
 
-function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory) {
+function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory,cavityStrength,surfaceHeight) {
   const rgb=readPixels(picture,w,h), material=readPixels(map,w,h);
   const height=new Float32Array(w*h), nx=new Float32Array(w*h), ny=new Float32Array(w*h);
   const nz=new Float32Array(w*h), tint=new Float32Array(w*h);
@@ -26,7 +26,8 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory) {
       const length=Math.sqrt(dx*dx+dy*dy+1);
       nx[i]=dx/length; ny[i]=dy/length; nz[i]=1/length;
       // A fixed broad light brings out the bevel even when the card is still.
-      tint[i]=1+.58*(-.41*nx[i]-.48*ny[i]+.78*(nz[i]-1));
+      const diffuse=1+.58*(-.41*nx[i]-.48*ny[i]+.78*(nz[i]-1));
+      tint[i]=diffuse*(1-cavityStrength*material[i*4+2]/255);
     }
   }
   refreshNormals(0,0,w,h);
@@ -72,16 +73,19 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory) {
     // Precompute the weights once per pose, then interpolate the height map.
     const ray=[];
     if(sx!==0 || sy!==0)for(let z=scale;z>=0;z--){
-      const ox=-sx*z,oy=-sy*z,dx=Math.floor(ox),dy=Math.floor(oy);
+      const offset=z-surfaceHeight;
+      const ox=-sx*offset,oy=-sy*offset,dx=Math.floor(ox),dy=Math.floor(oy);
       const fx=ox-dx,fy=oy-dy;
       ray.push({z,dx,dy,offset:dy*w+dx,a:(1-fx)*(1-fy),b:fx*(1-fy),c:(1-fx)*fy,d:fx*fy});
     }
     if(ray.length){
+      const lowX=sx*surfaceHeight, highX=sx*(surfaceHeight-scale);
+      const lowY=sy*surfaceHeight, highY=sy*(surfaceHeight-scale);
       for(let ty=y0>>4;ty<Math.ceil(y1/16);ty++)for(let tx=x0>>4;tx<Math.ceil(x1/16);tx++){
-        const left=clampX(tx*16+Math.min(0,-sx*scale)-1)>>4;
-        const right=clampX(tx*16+16+Math.max(0,-sx*scale)+1)>>4;
-        const top=clampY(ty*16+Math.min(0,-sy*scale)-1)>>4;
-        const bottom=clampY(ty*16+16+Math.max(0,-sy*scale)+1)>>4;
+        const left=clampX(tx*16+Math.min(lowX,highX)-1)>>4;
+        const right=clampX(tx*16+16+Math.max(lowX,highX)+1)>>4;
+        const top=clampY(ty*16+Math.min(lowY,highY)-1)>>4;
+        const bottom=clampY(ty*16+16+Math.max(lowY,highY)+1)>>4;
         let peak=0;
         for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++)peak=Math.max(peak,peaks[row*cols+col]);
         skip[ty*cols+tx]=Math.max(0,Math.floor(scale-peak));
@@ -108,7 +112,7 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory) {
         if(gap<=0){z=s.z-gap/(prev-gap||1);break;}
         prev=gap;
       }
-      const u=clampX(x-sx*z),v=clampY(y-sy*z),ix=Math.floor(u),iy=Math.floor(v);
+      const u=clampX(x-sx*(z-surfaceHeight)),v=clampY(y-sy*(z-surfaceHeight)),ix=Math.floor(u),iy=Math.floor(v);
       const i=iy*w+ix,j=i+(ix<w-1?1:0),k=i+(iy<h-1?w:0),m=k+(ix<w-1?1:0);
       const fx=u-ix,fy=v-iy,a=(1-fx)*(1-fy),b=fx*(1-fy),c=(1-fx)*fy,d=fx*fy;
       const normalX=nx[i]*a+nx[j]*b+nx[k]*c+nx[m]*d;
@@ -133,7 +137,7 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory) {
 }
 
 
-export function createReliefPainter(picture,map,depth,accessory=null) {
+export function createReliefPainter(picture,map,depth,accessory=null,cavityStrength=0,surfaceHeight=0) {
   // Two sizes coexist so alternating between dragging and rest reuses normals and pixels.
   const surfaces=new Map();
   return ({w,h,width,height,yaw,pitch,shine,bends})=>{
@@ -141,7 +145,7 @@ export function createReliefPainter(picture,map,depth,accessory=null) {
     let paint=surfaces.get(key);
     if(!paint){
       if(surfaces.size>=2) surfaces.delete(surfaces.keys().next().value);
-      paint=makeSurface(picture,map,w,h,width,height,depth,accessory);
+      paint=makeSurface(picture,map,w,h,width,height,depth,accessory,cavityStrength,surfaceHeight);
     }
     surfaces.delete(key);
     surfaces.set(key,paint);
