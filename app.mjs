@@ -69,27 +69,18 @@ function deckCounts(cards) {
  const stories=cards.filter(c=>c.kind==='story').length;
  return stories+' 张故事牌 · '+(cards.length-stories)+' 张结局牌';
 }
-function deckEntry(entry, cards) {
+function deckEntry(entry, subtitle) {
  const name=esc(entry.name);
  return '<button type="button" class="deck-entry" data-view-module aria-label="查看'+name+'完整牌组">'+
    '<span class="deck-entry-fan" aria-hidden="true"><i class="entry-ending"></i><i class="entry-story"></i><i class="entry-cover"></i></span>'+
-   '<span class="deck-entry-copy"><strong>'+name+'</strong><small class="entry-counts">'+(cards?deckCounts(cards):'')+'</small>'+
+   '<span class="deck-entry-copy"><strong>'+name+'</strong><small>'+esc(subtitle)+'</small>'+
    '<span class="entry-cta">查看完整牌组 <i aria-hidden="true"></i></span></span></button>';
 }
 function moduleSetup() {
  const entry=selectedEntry();
  const selector=modules.entries.length>1
    ? '<label>选择主题模组<select id="module">'+modules.entries.map(e=>'<option value="'+esc(e.id)+'" '+(e.id===selected?'selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></label>' : '';
- return '<div class="wide module-choice">'+selector+deckEntry(entry)+'<small>'+esc(entry.description)+'</small></div>';
-}
-async function homeTheme() {
- const entry=selectedEntry();
- applyArt(entry);
- const counts=app.querySelector('.entry-counts');
- try {
-   const data=await modules.open(entry.id);
-   if(counts?.isConnected)counts.textContent=deckCounts(data.cards);
- } catch(err){if(counts?.isConnected)tell(err.message);}
+ return '<div class="wide module-choice">'+selector+deckEntry(entry, entry.synopsis || '')+'</div>';
 }
 function navIcon(shapes) {
  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shapes+'</svg>';
@@ -130,12 +121,12 @@ function playerSeat() {
  return '<small>'+seat+' 号 · '+(table.host?'房主':'玩家')+'</small>';
 }
 function handHeader() {
- return pageHeader(homeBack(),deckEntry(deck.entry,deck.cards)+playerSeat(),'hand-overview');
+ return pageHeader(homeBack(),deckEntry(deck.entry,deckCounts(deck.cards))+playerSeat(),'hand-overview');
 }
 function playerHeader(backControl, title, showDeck=true) {
  const context='<div class="player-context"><h1>'+esc(title)+'</h1>'+
    playerSeat()+'</div>';
- return pageHeader(backControl,context+(showDeck?deckEntry(deck.entry,deck.cards):''));
+ return pageHeader(backControl,context+(showDeck?deckEntry(deck.entry,deckCounts(deck.cards)):''));
 }
 // Both sides use the module's card artwork. The outer button owns the interaction.
 function cardSides(id) {
@@ -483,10 +474,12 @@ function renderArtPreview() {
   const synopsis = entry.synopsis || entry.description;
   const intro = '<div class="gallery-intro"><div class="gallery-copy"><h1>'+esc(entry.name)+'</h1>'+
     (synopsis ? '<p>'+esc(synopsis)+'</p>' : '')+'</div>'+cover+'</div>';
+  const opening = entry.storyOpening
+    ? '<p class="story-opening"><small>故事开头语</small><span>'+esc(entry.storyOpening)+'</span></p>' : '';
   const originPage = new URLSearchParams(location.search).get('from');
   const backLabel = hasTableReferrer() && Object.hasOwn(galleryBackLabels,originPage) ? galleryBackLabels[originPage] : '牌桌';
   const back = '<a class="gallery-back" href="./" data-return-table>'+backArrow+'返回'+backLabel+'</a>';
-  app.innerHTML=pageHeader(back,intro,'wide-head gallery-head')+
+  app.innerHTML=pageHeader(back,intro+opening,'wide-head gallery-head')+
     '<section class="hand-section" aria-label="完整牌组"><nav class="toolbar gallery-filters" aria-label="卡牌筛选">'+filters+
     '</nav><div class="hand-grid">'+visible.map(c=>renderCard(c,previewDeck,{action:'zoomArt'})).join('')+'</div></section>';
   restoreCard();
@@ -499,7 +492,7 @@ function render(){
  app.inert=false;
  app.removeAttribute('aria-busy');
  if(page==='art'){renderArtPreview();return;}
- if(page==='home'||!table){app.innerHTML=home();homeTheme();return;}
+ if(page==='home'||!table){app.innerHTML=home();applyArt(selectedEntry());return;}
  applyArt(deck.entry);
  const player=current();
  if(page==='slip'){
@@ -665,7 +658,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=xw-interrupts-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=deck-intro-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(params.get('preview')==='module' && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

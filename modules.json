@@ -2,6 +2,7 @@
   {
     "id": "once-upon-a-time-3e-core",
     "name": "西方童话",
+    "storyOpening": "很久很久以前……",
     "file": "western-core.json?v=ending-copy-1",
     "synopsis": "从森林深处的小屋，到藏着秘密的城堡。用手中的牌接着讲，让童话走向你的结局。",
     "description": "点开结局牌可阅读完整结局。",
@@ -34,6 +35,7 @@
   {
     "id": "xiawu-liezhuan",
     "name": "侠武列传",
+    "storyOpening": "话说那年，江湖上……",
     "file": "xw/deck.json?v=interrupts-1",
     "synopsis": "一柄未尽出鞘的剑，一段尚未了结的恩怨。你的江湖故事从这里开始。",
     "description": "点开卡牌可查看故事插画或阅读完整结局。",
