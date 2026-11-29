@@ -67,17 +67,22 @@
   font-size: min(11cqi, 1.65rem);
 }
 .card.endface .sentence {
-  display: grid;
-  place-items: center;
   position: absolute;
   inset: 13% 12% 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  font-size: min(14cqi, 1.65rem);
-  text-align: center;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  text-align: start;
+  line-break: strict;
+  font-size: min(14cqw, 1.65rem);
+  line-height: 1.5;
 }
 .large.card.endface .sentence {
-  font-size: min(7.8cqi, 1.7rem);
-  line-height: 1.6;
+  font-size: min(8.6cqw, 2rem);
+  line-height: 1.65;
 }
 .inspection-stage .display-card, .flat-cover {
   width: min(94vw, calc((100dvh - 154px) * .51815));
