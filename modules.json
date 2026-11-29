@@ -38,7 +38,7 @@
       "endingFrame": "xw/frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=type-2",
+      "stylesheet": "xw/wood.css?v=vertical-1",
       "cardFont": "wenkai"
     }
   }
