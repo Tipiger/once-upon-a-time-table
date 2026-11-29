@@ -77,9 +77,8 @@
 .card.endface .sentence {
   position: absolute;
   inset: 14% 12% 8%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  white-space: pre-line;
   padding: 0;
   writing-mode: vertical-rl;
   text-orientation: upright;
