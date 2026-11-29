@@ -148,5 +148,7 @@ const assetVersions = {
   "xw/proof-6.woff": "QYcRewgMbXzMzmmAYph2GiIBdNFqwTW3vCuZSVLdBXk=",
   "xw/proof-7.woff": "PfdPmsuqgTBHqxtPN5HGLG8LS665GgVPv33DZqpG3vI=",
   "xw/proof-8.woff": "19uy0NFqnXT1KwBhffD/0bXLYbJe5bj/3sDPTYmKmFI=",
+  "xw/song-deck.woff2": "CdDfTs6LsuyHBC0JItB4/du/gy3zRxZ0pI+PXvY3IxY=",
+  "xw/song-full.woff2": "c16cXArUXNHb9uTsQTaylK3sGQpZCk0/a6/DXomqYlM=",
   "xw/story-back.webp": "9q5QqYYFF51S4Dn2om6kvPdxqXz5FtGDP47UXKmBdZw="
 };
