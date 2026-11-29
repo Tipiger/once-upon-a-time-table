@@ -101,20 +101,30 @@
   line-height: 1.65;
   letter-spacing: .14em;
 }
-/* Half a line box at each edge keeps the rules between occupied columns. */
+/* Close the leftmost column and keep the interior rules halfway between columns. */
 .large.card.endface .sentence::before {
   content: "";
   position: absolute;
-  inset: 0 .825em;
+  inset: 0 .825em 0 0;
+  --rule-ink: rgb(97 69 43 / 32%);
+  border-left: 1px solid var(--rule-ink);
   pointer-events: none;
   background: repeating-linear-gradient(to left,
     transparent 0 calc(.825em - .5px),
-    rgb(97 69 43 / 32%) calc(.825em - .5px) calc(.825em + .5px),
+    var(--rule-ink) calc(.825em - .5px) calc(.825em + .5px),
     transparent calc(.825em + .5px) 1.65em);
 }
 .inspection-stage .display-card, .flat-cover {
   width: min(94vw, calc((100dvh - 154px) * .51815));
   width: min(94cqw, calc(95cqh * .51815));
+}
+.book-face {
+  border-radius: 0;
+  box-shadow: none;
+}
+.book-face .relief-canvas {
+  -webkit-mask: var(--cover) center / 100% 100% no-repeat;
+  mask: var(--cover) center / 100% 100% no-repeat;
 }
 .flat-cover {
   background: var(--cover) center / contain no-repeat;
