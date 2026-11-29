@@ -91,7 +91,15 @@ async function homeTheme() {
    if(counts?.isConnected)counts.textContent=deckCounts(data.cards);
  } catch(err){if(counts?.isConnected)tell(err.message);}
 }
-const appearance = '<div class="head-actions"><button type="button" data-dialog="rules" aria-haspopup="dialog" aria-controls="rules">游戏规则</button><button type="button" data-dialog="settings" aria-haspopup="dialog" aria-controls="settings">设置</button></div>';
+function navIcon(shapes) {
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shapes+'</svg>';
+}
+const bookIcon = navIcon('<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/>');
+const settingsIcon = navIcon('<path d="M3 7h4m6 0h8M3 17h10m6 0h2"/><circle cx="10" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>');
+const appearance = `<div class="head-actions">
+ <button type="button" data-dialog="rules" aria-haspopup="dialog" aria-controls="rules">${bookIcon}游戏规则</button>
+ <button type="button" data-dialog="settings" aria-haspopup="dialog" aria-controls="settings">${settingsIcon}设置</button>
+</div>`;
 const tabItems = [
  ['hand','我的手牌','<rect x="8" y="4" width="12" height="16" rx="2"/><path d="m5 6-2 1 3 14 3-1"/>'],
  ['draw','补牌堆','<rect x="7" y="4" width="13" height="16" rx="2"/><path d="M4 7v13a2 2 0 0 0 2 2m7-15v8m-4-4h8"/>'],
@@ -109,7 +117,7 @@ function home(){
  (table?'<section class="panel row between"><div><b>上次的牌局</b><br><small>'+esc(deck.entry.name)+' · '+seat+' 号</small></div>'+btn('resume','继续牌局','primary')+'</section>':'')+
  '<section class="panel"><h2>新牌局</h2><div class="setup-fields">'+moduleSetup()+'<label>游戏人数<select id="seats">'+options(6,setup.seats,' 人',2)+'</select></label><label>每人故事牌<select id="stories">'+options(10,setup.stories,' 张')+'</select></label><label>每人结局牌<select id="endings">'+options(4,setup.endings,' 张')+'</select></label></div><div class="actions">'+btn('newTable','开始牌局','primary')+'</div><p class="help">其他玩家开局扫码一次，之后在自己的手机上补牌。</p></section>';
 }
-const backArrow = '<span aria-hidden="true">‹ </span>';
+const backArrow = navIcon('<path d="m14.5 5-7 7 7 7"/>');
 function tableNav(backControl) {
  return '<nav class="hand-nav" aria-label="牌桌导航">'+backControl+appearance+'</nav>';
 }
@@ -117,7 +125,7 @@ function pageHeader(backControl, content='', width='') {
  topbar.innerHTML = tableNav(backControl);
  return content ? '<header class="game-head hand-head '+width+'">'+content+'</header>' : '';
 }
-function homeBack() { return btn('home',backArrow+'牌局首页','ghost'); }
+function homeBack() { return btn('home',backArrow+'返回牌局首页','ghost'); }
 function playerSeat() {
  return '<small>'+seat+' 号 · '+(table.host?'房主':'玩家')+'</small>';
 }
