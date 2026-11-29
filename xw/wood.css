@@ -136,3 +136,14 @@
   mask: var(--story-back) center / 100% 100%;
 }
 .reserve-stack i.reserve-back { background-color: transparent; }
+
+/* Trace the outer wood silhouette at a legible width even in the small fan. */
+.gallery-cover-art { position: relative; }
+.entry-cover::before, .gallery-cover-art::before, .book-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url(cover-edge.svg) center / 100% 100% no-repeat;
+}
