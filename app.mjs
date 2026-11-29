@@ -657,7 +657,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=moon-inlay-2'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=xw-story-art-1'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(params.get('preview')==='module' && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

@@ -34,9 +34,9 @@
   {
     "id": "xiawu-liezhuan",
     "name": "侠武列传",
-    "file": "xw/deck.json",
+    "file": "xw/deck.json?v=story-art-1",
     "synopsis": "一柄未尽出鞘的剑，一段尚未了结的恩怨。你的江湖故事从这里开始。",
-    "description": "故事牌画窗留白，结局牌可点开阅读完整文案。",
+    "description": "点开卡牌可查看故事插画或阅读完整结局。",
     "art": {
       "cover": "xw/cover.webp",
       "coverSurface": {
@@ -71,7 +71,7 @@
       }
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=card-depth-1",
+      "stylesheet": "xw/wood.css?v=story-art-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }
