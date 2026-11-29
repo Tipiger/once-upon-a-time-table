@@ -195,11 +195,9 @@ async function animateCardFlight(stage, display, end, destination, delay=0) {
    {...timing, easing:'linear'});
  const fall = stage.animate({translate:['0px 0px', '0px '+dy+'px']},
    {...timing, easing:'cubic-bezier(0.3333333333,0,0.6666666667,0.3333333333)'});
- const spin = display.animate([
-   {transform:'rotate(0deg) scale('+zoom+')'},
-   {transform:'rotate('+angle+'deg) scale('+scale+')'}
- ], {...timing, easing:'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)'});
- try { await Promise.all([horizontal.finished, fall.finished, spin.finished]); }
+ const spin = display.animate({rotate:['0deg', angle+'deg']}, {...timing, easing:'linear'});
+ const shrink = display.animate({transform:['scale('+zoom+')', 'scale('+scale+')']}, {...timing, easing:'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)'});
+ try { await Promise.all([horizontal.finished, fall.finished, spin.finished, shrink.finished]); }
  catch (error) { if (error.name !== 'AbortError') throw error; }
 }
 
@@ -662,9 +660,12 @@ async function openPacket(){
  try{await receiveRemote(g.readLink(location.href));history.replaceState(null,'',location.pathname+location.search);}
  catch(err){tell(err.message);}
 }
-async function init(){
- try{
-   modules=catalog(await readJSON('./modules.json?v=deck-intro-1'));selected=modules.entries[0].id;
+export async function init(){
+   const [entries] = await Promise.all([
+     readJSON('./modules.json?v=deck-intro-1'),
+     assetCacheReady
+   ]);
+   modules=catalog(entries);selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(params.get('preview')==='module' && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
@@ -694,8 +695,21 @@ async function init(){
      }
    }
    if(location.hash.startsWith('#deal='))await openPacket();
+   if(page==='home'){
+     const {cover, storyBack, endingBack} = selectedEntry().art || {};
+     const artwork = [cover, storyBack, endingBack].filter(Boolean).map(url => {
+       const image = new Image();
+       image.src = url;
+       return image.decode();
+     });
+     let timeout;
+     await Promise.race([
+       Promise.allSettled(artwork),
+       new Promise(resolve => { timeout = setTimeout(resolve, 1200); })
+     ]);
+     clearTimeout(timeout);
+   }
    render();
- }catch(err){app.textContent='牌桌未能打开：'+err.message;}
 }
 document.addEventListener('keydown',event=>{
   if (event.key!=='Escape' || document.querySelector('dialog[open]')) return;
@@ -734,7 +748,7 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]').content = dark ? '#303133' : '#e3e4e3';
 }
 function setTheme(value) {
-  themePreference = ['graphite', 'system'].includes(value) ? value : 'silver';
+  themePreference = ['silver', 'graphite'].includes(value) ? value : 'system';
   picker.querySelector('input[name="theme"][value="' + themePreference + '"]').checked = true;
   applyTheme();
 }
@@ -773,4 +787,4 @@ async function startAssetCache() {
     workers.removeEventListener('controllerchange', finish);
   }
 }
-startAssetCache().catch(() => {}).then(init);
+const assetCacheReady = startAssetCache().catch(() => {});

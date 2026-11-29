@@ -1,4 +1,51 @@
-<!doctype html><html lang="zh-CN" data-ui-theme="silver"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#e3e4e3"><title>故事牌桌 · 很久很久以前</title><link rel="stylesheet" href="./style.css?v=opening-order-1"><link rel="stylesheet" id="module-theme"></head><body><header id="topbar"></header><main id="app" aria-busy="true">正在摆好牌桌…</main><main id="inspection" hidden></main><div id="notice" role="status"></div>
+<!doctype html>
+<html lang="zh-CN" data-ui-font="hei">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3e4e3">
+<title>故事牌桌 · 很久很久以前</title>
+<script>
+  // Resolve the desk colour before the first paint, including a returning player's choice.
+  let initialTheme = 'system';
+  try { initialTheme = localStorage.getItem('story-table.ui-theme') || 'system'; } catch {}
+  const darkDesk = initialTheme === 'graphite' ||
+    (initialTheme !== 'silver' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.uiTheme = darkDesk ? 'graphite' : 'silver';
+  document.querySelector('meta[name="theme-color"]').content = darkDesk ? '#303133' : '#e3e4e3';
+</script>
+<style>
+  :root { --boot-desk:#e3e4e3; --boot-ink:#424546; --binding:#58645e; --paper:#fffaf0; --rule:#c8bfae; }
+  :root[data-ui-theme=graphite] { --boot-desk:#303133; --boot-ink:#e4e4df; --binding:#91a899; --paper:#e6deca; --rule:#aa9e86; }
+  html { background:var(--boot-desk); }
+  .table-loading { position:fixed; inset:0; z-index:10; display:grid; align-content:center; justify-items:center;
+    gap:1.25rem; padding:1rem; background:var(--boot-desk); color:var(--boot-ink); font:1rem/1.5 system-ui,sans-serif; }
+  .loading-book { position:relative; width:76px; height:48px; perspective:240px; transform:rotate(-5deg); }
+  .loading-book::before { content:""; position:absolute; inset:3px -3px -4px; background:var(--binding);
+    border-radius:4px 5px 6px 4px; box-shadow:0 4px 6px #16181024; }
+  .loading-book i { box-sizing:border-box; position:absolute; inset:0 0 0 50%; border:1px solid var(--rule);
+    border-radius:2px 5px 3px 1px; transform-origin:left center; background:
+    repeating-linear-gradient(to bottom,var(--rule) 0 1px,transparent 1px 6px) center / 60% 50% no-repeat,
+    linear-gradient(90deg,#77694433,transparent 26%),var(--paper); }
+  .loading-book i:first-child { transform:rotateY(-180deg); }
+  .loading-book .turning { animation:turn-leaf 1.65s ease-in-out infinite; }
+  @keyframes turn-leaf { 0%,12% { transform:rotateY(0); } 88%,100% { transform:rotateY(-180deg); } }
+  @media (prefers-reduced-motion:reduce) { .loading-book .turning { animation:none; } }
+  .table-loading button { padding:.5rem 1rem; font:inherit; cursor:pointer; }
+</style>
+<link rel="modulepreload" href="./app.mjs?v=book-start-1">
+<link rel="stylesheet" id="table-style" href="./style.css?v=opening-order-1" media="print"
+  onload="this.media='all'" onerror="this.dataset.failed='true'">
+<link rel="stylesheet" id="module-theme">
+</head>
+<body>
+<header id="topbar"></header>
+<main id="app" aria-busy="true">
+  <div class="table-loading">
+    <div class="loading-book" aria-hidden="true"><i></i><i></i><i class="turning"></i></div>
+    <span role="status" aria-label="正在准备牌桌"><span id="loading-copy" aria-hidden="true">正在构思情节…</span></span>
+  </div>
+</main><main id="inspection" hidden></main><div id="notice" role="status"></div>
 <dialog id="rules" aria-labelledby="rules-title">
   <form method="dialog" class="dialog-head"><h2 id="rules-title" tabindex="-1" autofocus>游戏规则</h2><button class="soft">关闭</button></form>
   <section><h3>怎样获胜？</h3><p>大家接力讲同一个故事，各自保守结局的秘密。谁先出完手里的故事牌，再用自己的一张结局牌为故事收尾，谁就获胜。</p></section>
@@ -22,4 +69,35 @@
       <label class="font-option" data-ui-font="hei"><input type="radio" name="typeface" value="hei"><span><small>系统黑体</small><strong>查看手牌　返回牌桌</strong></span></label>
     </fieldset>
   </form>
-</dialog><script src="./app.mjs?v=opening-order-1" type="module"></script></body></html>
+</dialog>
+<script type="module">
+  const copy = document.getElementById('loading-copy');
+  const phrases = ['正在构思情节…', '正在润色场景…', '正在铺陈伏笔…'];
+  let phrase = 0;
+  const timer = setInterval(() => { copy.textContent = phrases[++phrase % phrases.length]; }, 1800);
+  const style = document.getElementById('table-style');
+  const styled = new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('无法加载牌桌样式'));
+    if (style.media === 'all') resolve();
+    else if (style.dataset.failed) fail();
+    else {
+      style.addEventListener('load', resolve, {once:true});
+      style.addEventListener('error', fail, {once:true});
+    }
+  });
+  try {
+    const [game] = await Promise.all([import('./app.mjs?v=book-start-1'), styled]);
+    await game.init();
+  } catch (error) {
+    const loading = document.querySelector('.table-loading');
+    if (loading) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.addEventListener('click', () => location.reload());
+      retry.textContent = '重新加载';
+      loading.replaceChildren('牌桌未能打开：' + error.message, retry);
+    }
+    document.getElementById('app').removeAttribute('aria-busy');
+  } finally { clearInterval(timer); }
+</script>
+</body></html>
