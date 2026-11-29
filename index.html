@@ -33,8 +33,8 @@
   @media (prefers-reduced-motion:reduce) { .loading-book .turning { animation:none; } }
   .table-loading button { padding:.5rem 1rem; font:inherit; cursor:pointer; }
 </style>
-<link rel="modulepreload" href="./app.mjs?v=book-start-1">
-<link rel="stylesheet" id="table-style" href="./style.css?v=opening-order-1" media="print"
+<link rel="modulepreload" href="./app.mjs?v=illustrated-turn-1">
+<link rel="stylesheet" id="table-style" href="./style.css?v=illustrated-turn-1" media="print"
   onload="this.media='all'" onerror="this.dataset.failed='true'">
 <link rel="stylesheet" id="module-theme">
 </head>
@@ -86,7 +86,7 @@
     }
   });
   try {
-    const [game] = await Promise.all([import('./app.mjs?v=book-start-1'), styled]);
+    const [game] = await Promise.all([import('./app.mjs?v=illustrated-turn-1'), styled]);
     await game.init();
   } catch (error) {
     const loading = document.querySelector('.table-loading');

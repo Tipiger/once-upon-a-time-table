@@ -27,10 +27,10 @@ export function enableDisplayGesture(button) {
   function visibleTurn() {
     if (!settling) return pose;
     const progress = settling.rotation.effect.getComputedTiming().progress;
-    return progress === null ? pose : settling.from + (pose - settling.from) * progress;
+    return progress === null ? pose : settling.from + (settling.target - settling.from) * progress;
   }
   // The relief renderer samples the same eased angle as the compositor.
-  turn.readInspectionTurn = visibleTurn;
+  turn.readInspectionTurn = picture ? () => pose : visibleTurn;
 
   function catchTurn() {
     const value = visibleTurn();
@@ -45,28 +45,43 @@ export function enableDisplayGesture(button) {
   function requestPaint() {
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
-      if (grip?.dragging && button.isConnected) showTurn(grip.value);
+      if (!button.isConnected) return;
+      if (grip?.dragging) showTurn(grip.value);
+      else if (picture && settling) {
+        showTurn(visibleTurn());
+        requestPaint();
+      }
     });
   }
 
   function settle(target) {
     const from = catchTurn();
     restingTurn = target;
-    showTurn(target);
-    if (from !== target && !reducedMotion.matches) {
-      // Release animation uses only compositor transforms. JS can be idle
-      // throughout the flip of a printed card, including its moving highlight.
+    if (from === target || reducedMotion.matches) {
+      showTurn(target);
+    } else {
       const timing = {duration:420,easing:'cubic-bezier(.2,.7,.24,1)'};
-      const spin = turn.animate([{transform:rotation(from)},{transform:rotation(target)}],timing);
+      // On illustrated fronts, commit the card, cropped art and foil in the
+      // same frame. A compositor flip can otherwise reveal an empty frame
+      // while its separately animated children are still culled on Android.
+      const keys = picture ? [{},{}] : [{transform:rotation(from)},{transform:rotation(target)}];
+      const spin = turn.animate(keys,timing);
       const animations = [spin];
-      function animateDetail(element, transform) {
-        const keys = Array.from({length:9}, (_, i) => ({transform:transform(from + (target-from)*i/8)}));
-        animations.push(element.animate(keys,timing));
+      settling = {rotation:spin,from,target,animations};
+      if (picture) {
+        requestPaint();
+      } else {
+        showTurn(target);
+        for (const band of highlights) {
+          const gloss = Array.from({length:9}, (_,i) => ({transform:glint(from + (target-from)*i/8)}));
+          animations.push(band.animate(gloss,timing));
+        }
       }
-      if (picture) animateDetail(picture,parallax);
-      for (const band of highlights) animateDetail(band,glint);
-      settling = {rotation:spin,from,animations};
-      spin.onfinish = () => { if (settling?.rotation === spin) settling = null; };
+      spin.onfinish = () => {
+        if (settling?.rotation !== spin) return;
+        settling = null;
+        if (picture) showTurn(target);
+      };
     }
     const back = Math.abs(target % 2) === 1;
     button.dataset.back = String(back);

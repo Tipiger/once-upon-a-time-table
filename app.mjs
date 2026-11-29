@@ -2,7 +2,7 @@ import { inspectionEdge } from './inspection-edge.mjs?v=stable-turn-1';
 import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=moon-inlay-1';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=gallery-cleanup-1';
+import { enableDisplayGesture } from './display-gesture.mjs?v=illustrated-turn-1';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');

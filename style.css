@@ -311,6 +311,11 @@ button.display-card, button.display-card:hover { perspective:clamp(510px,135vw,6
 .display-card .card-turn > .card:not(.back) { transform:translateZ(var(--face-z)); }
 .display-card .card-turn > .back { transform:rotateY(180deg) translateZ(var(--face-z)); }
 .display-card .card-turn > .card { box-shadow:0 7px 18px #110b0a42; }
+/* Keep the opaque printed front paintable through a quick reverse turn.
+   Its opaque reverse is closer to the viewer whenever the back faces out. */
+.display-card .card-turn > .storyface:has(.inset-illustration) {
+  -webkit-backface-visibility:visible; backface-visibility:visible;
+}
 /* Clip the recessed picture inside its opaque front, including at grazing angles. */
 .display-card .inset-illustration {
   position:absolute; left:8%; top:13%; width:84%; height:69%;
