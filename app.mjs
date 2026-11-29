@@ -235,11 +235,17 @@ async function collectToHand(dialog) {
 
 function drawDialog(batch) {
  const title = batch.opening === undefined ? '领牌' : batch.opening ? '起手牌' : '补牌';
- const cards = batch.cards.map(id => {
+ const drawCard = id => {
    const label = get(id).kind === 'ending' ? '结局牌' : '故事牌';
-   return '<button type="button" class="turnable draw-card" data-action="reveal" aria-label="翻开本批卡牌（'+label+'）">'+
+   return '<button type="button" class="turnable draw-card" data-action="reveal" data-card-id="'+esc(id)+'" aria-label="翻开本批卡牌（'+label+'）">'+
      cardSides(id)+'</button>';
- }).join('');
+ };
+ const cards = batch.opening
+   ? ['ending','story'].map(kind => {
+       const group = batch.cards.filter(id => get(id).kind === kind);
+       return group.length ? '<div class="draw-group">'+group.map(drawCard).join('')+'</div>' : '';
+     }).join('')
+   : batch.cards.map(drawCard).join('');
  return '<dialog class="draw-dialog" aria-labelledby="draw-title" aria-describedby="draw-hint">'+
    '<h2 id="draw-title">'+title+' · '+batch.cards.length+' 张</h2>'+
    '<p id="draw-hint" role="status"></p>'+
@@ -307,8 +313,8 @@ function renderDraw(player) {
  if (revealed) dialog.querySelector('#draw-hint').textContent = '收起后加入你的手牌';
  const collect = dialog.querySelector('[data-action="collect"]');
  collect.hidden = !revealed;
- dialog.querySelectorAll('.draw-card').forEach((button, index) => {
-   const c = get(batch.cards[index]);
+ dialog.querySelectorAll('.draw-card').forEach(button => {
+   const c = get(button.dataset.cardId);
    button.disabled = revealed || dialog.dataset.preparing === 'true';
    if (revealed) button.setAttribute('aria-label', c.summaryZh || c.textZh || c.labelZh);
  });

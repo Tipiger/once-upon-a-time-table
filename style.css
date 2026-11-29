@@ -226,11 +226,12 @@ body:has(.draw-dialog[open]) { overflow:hidden; }
   width:100%; min-height:0; overflow:auto; overscroll-behavior:contain;
   gap:clamp(.5rem,1.7vw,1rem); padding:1rem .25rem;
 }
+.draw-group { display:flex; flex-wrap:wrap; justify-content:center; gap:inherit; width:100%; }
 .draw-card {
   flex:0 0 clamp(5.15rem,25vw,10rem); max-width:100%;
   box-shadow:0 .5rem 1rem #080a0b66;
 }
-.draw-card:only-child { flex-basis:min(48vw,13rem,37dvh); }
+.draw-tray > .draw-card:only-child { flex-basis:min(48vw,13rem,37dvh); }
 /* Two piles on the felt. Only the upper card follows the pointer. */
 .panel.reserve-panel { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5%; padding:1.6rem 5% 1.25rem; color:#fff6da; background:radial-gradient(ellipse at 30% 0%,#486e5e,#294b40 66%,#243e35); border:0; border-radius:16px; box-shadow:0 4px 11px #302d2019; }
 .reserve-panel::before { content:""; position:absolute; z-index:-1; inset:8px; border:1px solid #c4ccae69; border-radius:10px; }
