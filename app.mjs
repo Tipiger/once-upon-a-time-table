@@ -1,4 +1,4 @@
-import { enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=glint-1';
+import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=carving-3';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
 import { enableDisplayGesture } from './display-gesture.mjs?v=glint-1';
@@ -137,7 +137,7 @@ function inspectionFaces(c, module) {
  if (c.kind === 'cover') {
    return '<span class="book-face"></span><span class="book-face book-reverse"></span>';
  }
- const layered = c.kind === 'story' && c.image && module.entry.art?.storyFrame;
+ const layered = c.kind === 'story' && c.image && module.entry.art?.storyFrame && !module.entry.art?.cardSurfaces?.story;
  const inset = layered ? '<span class="inset-illustration">'+illustration(c, module, false)+'</span>' : '';
  const rim = c.kind === 'ending' && module.entry.art?.endingFrame ? '<span class="ending-rim">'+inspectionFoil+'</span>' : '';
  return inset+renderCard(c,module,{large:true,insetArt:layered})+rim+renderCard(c,module,{large:true,back:true});
@@ -165,6 +165,7 @@ function showCardDisplay(c, module, title, back, actions='', note='') {
  const display=inspection.querySelector('.display-card');
  enableDisplayGesture(display);
  if(c.kind === 'cover') enableCoverRelief(display,module.entry.art);
+ else enableCardRelief(display,module.entry.art,c.kind);
  display.focus({preventScroll:true});
 }
 
@@ -666,7 +667,7 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=glint-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=carving-3'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');

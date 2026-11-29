@@ -1,4 +1,4 @@
-import { getReliefGL } from './relief-gl.mjs?v=glint-1';
+import { getReliefGL } from './relief-gl.mjs?v=carving-3';
 
 import { createTasselMotion } from './tassel-motion.mjs?v=glint-1';
 
@@ -30,16 +30,37 @@ export function preloadCoverRelief(art) {
   if (art?.coverSurface) prepareTextures(art).catch(()=>{});
 }
 
-export async function enableCoverRelief(button,art) {
+export function enableCoverRelief(button,art) {
   if(!art?.coverSurface)return;
   button.setAttribute('data-relief-pending','');
+  return enableSurface(button,prepareTextures(art),art.coverSurface,'.book-face');
+}
+
+// All cards of one kind share the same two materials, including cards from saved games.
+const cardTextures=new Map();
+export function enableCardRelief(button,art,kind) {
+  const surface=art?.cardSurfaces?.[kind];
+  if(!surface)return;
+  const sources=[art[kind+'Frame'],surface.front,art[kind+'Back'],surface.back];
+  const key=JSON.stringify([sources,art.cardSurfaces.backSurfaceHeight]);
+  if(!cardTextures.has(key)){
+    cardTextures.set(key,Promise.all(sources.map(loadImage)).then(([picture,map,back,backMap])=>
+      [picture,map,null,{picture:back,map:backMap,surfaceHeight:art.cardSurfaces.backSurfaceHeight ?? 0}]).catch(error=>{
+        cardTextures.delete(key);
+        throw error;
+      }));
+  }
+  return enableSurface(button,cardTextures.get(key),art.cardSurfaces,'.card');
+}
+
+async function enableSurface(button,textures,surface,selector) {
   try {
-    const [picture,map,atlas]=await prepareTextures(art);
+    const [picture,map,atlas,reverse]=await textures;
     if(!button.isConnected)return;
     const tilt=button.querySelector('.display-tilt'),turn=button.querySelector('.card-turn');
-    const faces=[...button.querySelectorAll('.book-face')];
-    for(const face of faces)face.style.backgroundImage='url('+JSON.stringify(picture.src)+')';
-    let gpu=getReliefGL(picture,map,art.coverSurface.encodingDepth,atlas,art.coverSurface.tassel?.bounds);
+    const faces=[...turn.querySelectorAll(':scope > '+selector)];
+    if(!reverse)for(const face of faces)face.style.backgroundImage='url('+JSON.stringify(picture.src)+')';
+    let gpu=getReliefGL(picture,map,surface.encodingDepth,atlas,surface.tassel?.bounds,reverse);
     const swing = atlas && (!gpu || gpu.hasTassel) ? createTasselMotion() : null;
     let worker=null,ready=false,busy=false,frame=0,until=0,submitted='',latest=null;
     const rasterFaces=[];
@@ -54,7 +75,7 @@ export async function enableCoverRelief(button,art) {
       if(!latest || latest.key===submitted || !button.isConnected)return;
       if(gpu){
         const face=faces[Number(latest.back)];
-        if(gpu.canvas.parentElement!==face)face.append(gpu.canvas);
+        if(gpu.canvas.parentElement!==face)face.prepend(gpu.canvas);
         gpu.draw(latest);
         if(!gpu.gl.isContextLost()){
           gpu.canvas.style.visibility='visible';
@@ -108,7 +129,7 @@ export async function enableCoverRelief(button,art) {
     async function startWorker(){
       if(typeof Worker!=='function' || typeof OffscreenCanvas!=='function' || typeof createImageBitmap!=='function'){fallbackToArtwork();return;}
       try{
-        worker=new Worker(new URL('./relief-worker.mjs?v=glint-1',import.meta.url),{type:'module'});
+        worker=new Worker(new URL('./relief-worker.mjs?v=carving-3',import.meta.url),{type:'module'});
         worker.onerror=fallbackToArtwork;
         worker.onmessage=({data})=>{
           if(data.error){fallbackToArtwork();return;}
@@ -120,7 +141,7 @@ export async function enableCoverRelief(button,art) {
               if(!rasterFaces[side]){
                 const canvas=document.createElement('canvas');
                 canvas.className='relief-canvas';
-                faces[side].append(canvas);
+                faces[side].prepend(canvas);
                 rasterFaces[side]=canvas.getContext('2d',{alpha:false});
               }
               const ctx=rasterFaces[side];
@@ -134,11 +155,13 @@ export async function enableCoverRelief(button,art) {
           }
           ready=true;busy=false;submit();
         };
-        const [artwork,relief,silk]=await Promise.all([createImageBitmap(picture),createImageBitmap(map),atlas && createImageBitmap(atlas)]);
-        const transfer=silk ? [artwork,relief,silk] : [artwork,relief];
+        const [artwork,relief,silk,backArt,backMap]=await Promise.all(
+          [picture,map,atlas,reverse?.picture,reverse?.map].map(image=>image && createImageBitmap(image))
+        );
+        const transfer=[artwork,relief,silk,backArt,backMap].filter(Boolean);
         if(!worker || !button.isConnected){for(const bitmap of transfer)bitmap.close();return;}
-        const accessory=silk ? {atlas:silk,bounds:art.coverSurface.tassel.bounds} : null;
-        worker.postMessage({artwork,relief,depth:art.coverSurface.encodingDepth,accessory},transfer);
+        const accessory=silk ? {atlas:silk,bounds:surface.tassel.bounds} : null;
+        worker.postMessage({artwork,relief,depth:surface.encodingDepth,accessory,backArt,backMap,backSurfaceHeight:reverse?.surfaceHeight},transfer);
       }catch{fallbackToArtwork();}
     }
     function onContextLost(){
@@ -163,6 +186,6 @@ export async function enableCoverRelief(button,art) {
     refresh();
   }catch(error){
     button.removeAttribute('data-relief-pending');
-    console.warn('Cover relief unavailable',error);
+    console.warn('Card relief unavailable',error);
   }
 }

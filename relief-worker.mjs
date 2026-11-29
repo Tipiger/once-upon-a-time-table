@@ -1,17 +1,19 @@
-import { createReliefPainter } from './relief-surface.mjs?v=glint-1';
+import { createReliefPainter } from './relief-surface.mjs?v=carving-3';
 
-let paint, canvas, context;
+let front, back, canvas, context;
 self.onmessage=({data})=>{
   try {
     if(data.artwork){
-      paint=createReliefPainter(data.artwork,data.relief,data.depth,data.accessory);
+      const cavityStrength=data.backArt ? .34 : 0;
+      front=createReliefPainter(data.artwork,data.relief,data.depth,data.accessory,cavityStrength);
+      back=data.backArt ? createReliefPainter(data.backArt,data.backMap,data.depth,null,cavityStrength,data.backSurfaceHeight) : front;
       canvas=new OffscreenCanvas(1,1);
       context=canvas.getContext('2d',{alpha:false});
       self.postMessage({ready:true});
       return;
     }
     const {pose}=data;
-    const pixels=paint(pose);
+    const pixels=(pose.back ? back : front)(pose);
     if(canvas.width!==pose.w || canvas.height!==pose.h){
       canvas.width=pose.w;canvas.height=pose.h;
     }
