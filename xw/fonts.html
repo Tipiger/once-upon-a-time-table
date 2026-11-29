@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN" data-module="xiawu-liezhuan">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>侠武列传 · 五种字体试排</title>
+  <link rel="stylesheet" href="../style.css?v=type-2">
+  <link rel="stylesheet" href="wood.css?v=type-2">
+  <style>
+    @font-face { font-family:Proof1; src:url(proof-1.woff); }
+    @font-face { font-family:Proof2; src:url(proof-2.woff); }
+    @font-face { font-family:Proof3; src:url(proof-3.woff); }
+    @font-face { font-family:Proof4; src:url(proof-4.woff); }
+    @font-face { font-family:Proof5; src:url(proof-5.woff); }
+    :root { --story-frame:url(frame.webp); --ending-frame:var(--story-frame); }
+    body { display:block; height:auto; overflow:auto; padding:0; }
+    main { width:min(100%, 40rem); margin:auto; padding:1.15rem clamp(.8rem,4vw,1.7rem) 2rem; }
+    h1 { font-size:clamp(1.4rem,5vw,2rem); }
+    nav { display:flex; flex-wrap:wrap; gap:.45rem; margin:1.15rem 0 .7rem; }
+    nav button { flex:auto; }
+    nav button[aria-pressed=true] { background:#f0e2c9; border-color:#f0e2c9; color:#382a20; }
+    #note { min-height:2.8em; color:var(--muted); }
+    .samples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.5rem,3vw,1.1rem); margin:.5rem auto 1rem; }
+    .samples .card { cursor:zoom-in; }
+    dialog { width:min(90vw,calc((100dvh - 6rem)*.518),26rem); border:0; padding:0; background:transparent; max-height:none; overflow:visible; }
+    dialog form { text-align:center; margin-top:.5rem; }
+    dialog::backdrop { background:#19191bea; }
+    a { color:var(--muted); text-underline-offset:.2em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>侠武列传 · 牌面字体试排</h1>
+    <nav aria-label="选择试排字体">
+      <button type="button" aria-pressed="true">A 马善政楷书</button>
+      <button type="button" aria-pressed="false">B Noto 宋体</button>
+      <button type="button" aria-pressed="false">C 霞鹜文楷</button>
+      <button type="button" aria-pressed="false">D 站酷小薇体</button>
+      <button type="button" aria-pressed="false">E 龙藏体</button>
+    </nav>
+    <p id="note" aria-live="polite"></p>
+    <div class="samples">
+      <button class="card storyface" aria-label="放大信鸽"><span class="interrupt"><span>打断</span></span><strong>信鸽</strong></button>
+      <button class="card endface large" aria-label="放大结局"><span class="kind">✧ 结局 ✧</span><span class="sentence">为此他折断了手中的兵刃，从此退隐江湖，不问世事。</span><span aria-hidden="true"></span></button>
+    </div>
+    <a href="../?preview=module&amp;module=xiawu-liezhuan">返回完整牌组</a>
+  </main>
+  <dialog aria-label="牌面大图"><div id="detail"></div><form method="dialog"><button autofocus>返回对照</button></form></dialog>
+  <script type="module">
+    const notes = [
+      '提按分明，「信鸽」两字像用毛笔题在木牌上。',
+      '横细竖粗，长句像旧版武侠小说的内页。',
+      '笔画舒展，结局读起来有手写书信的感觉。',
+      '收笔带棱角，短牌名像刻在木板上的题签。',
+      '字势疏朗奔放，适合看江湖手札的潦草气。'
+    ];
+    const choices = [...document.querySelectorAll('nav button')];
+    function choose(i) {
+      choices.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
+      document.documentElement.style.setProperty('--card-font', 'Proof' + (i + 1) + ',serif');
+      document.querySelector('#note').textContent = notes[i];
+    }
+    choices.forEach((b,i) => b.addEventListener('click', () => choose(i)));
+    choose(0);
+    const dialog = document.querySelector('dialog');
+    document.querySelector('.samples').addEventListener('click', event => {
+      const sample = event.target.closest('button.card');
+      if (!sample) return;
+      const face = document.createElement('div');
+      face.className = sample.className + ' large';
+      face.append(...[...sample.children].map(el => el.cloneNode(true)));
+      document.querySelector('#detail').replaceChildren(face);
+      dialog.showModal();
+    });
+  </script>
+</body>
+</html>

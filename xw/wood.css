@@ -21,6 +21,7 @@
 .ending-rim, .back > span, .back > strong {
   display: none;
 }
+.deck-entry-fan .entry-cover { background-color: transparent; }
 .card.back { background-image: var(--story-back); }
 .card.endback { background-image: var(--ending-back); }
 .card.storyface > strong {
@@ -33,18 +34,24 @@
   inset: 9.4% 9% auto auto;
   width: 17%;
   height: 21%;
-  display: grid;
-  place-content: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 0 0 4%;
   box-sizing: border-box;
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
   transform: none;
   background: #211d1a;
   color: #fff4da;
   clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
-  font-size: min(9cqi, 1.5rem);
+  font-size: min(10.5cqw, 1.5rem);
   letter-spacing: .06em;
   z-index: 1;
+}
+.storyface .interrupt > span {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  line-height: 1;
 }
 .card.endface {
   container-type: inline-size;
