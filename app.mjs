@@ -141,6 +141,34 @@ function inspectionFaces(c, module) {
  return renderCard(c,module,{large:true,insetArt:layered})+renderCard(c,module,{large:true,back:true});
 }
 
+const swipeHintKey = 'tale-table.inspection-swipe-seen';
+let swipeHintSeen = false;
+
+function showSwipeHint(display) {
+ if (swipeHintSeen) return;
+ try { swipeHintSeen = localStorage.getItem(swipeHintKey) === '1'; } catch {}
+ if (swipeHintSeen) return;
+
+ const hint = document.createElement('div');
+ hint.className = 'inspection-swipe-hint';
+ // The focused card already describes the gesture for screen readers.
+ hint.setAttribute('aria-hidden','true');
+ hint.innerHTML = '<span class="swipe-trail"><svg viewBox="0 0 32 36" fill="currentColor" aria-hidden="true">'+
+   '<path d="M10 20V5a2 2 0 0 1 4 0v8a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v8c0 5-3 8-8 8h-1c-3 0-5-1-7-4l-6-8a2 2 0 0 1 3-3l3 3z"/></svg></span>'+
+   '<span>左右滑动，松手翻牌</span>';
+ display.after(hint);
+ swipeHintSeen = true;
+ try { localStorage.setItem(swipeHintKey,'1'); } catch {}
+ const events = new AbortController();
+ function dismiss() {
+   hint.remove();
+   events.abort();
+   clearTimeout(timer);
+ }
+ const timer = setTimeout(dismiss, 4300);
+ for (const type of ['pointerdown','keydown']) display.addEventListener(type, dismiss, {signal:events.signal});
+}
+
 function showCardDisplay(c, module, title, back, actions='', note='') {
  app.inert=true;
  inspection.hidden=false;
@@ -153,6 +181,7 @@ function showCardDisplay(c, module, title, back, actions='', note='') {
    (actions?'<div class="actions">'+actions+'</div>':'')+'</div></div></section>';
  const display=inspection.querySelector('.display-card');
  enableDisplayGesture(display);
+ showSwipeHint(display);
  if(c.kind === 'cover') enableCoverRelief(display,module.entry.art);
  else enableCardRelief(display,module.entry.art,c.kind);
  display.focus({preventScroll:true});
