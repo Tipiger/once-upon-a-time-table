@@ -1,5 +1,10 @@
 import { createTasselPatch } from './tassel-raster.mjs?v=cord-1';
 
+function smoothstep(lo,hi,value){
+  const t=Math.max(0,Math.min(1,(value-lo)/(hi-lo)));
+  return t*t*(3-2*t);
+}
+
 function readPixels(image,w,h) {
   const canvas=typeof OffscreenCanvas==='function' ? new OffscreenCanvas(w,h) : document.createElement('canvas');
   canvas.width=w; canvas.height=h;
@@ -8,7 +13,7 @@ function readPixels(image,w,h) {
   return ctx.getImageData(0,0,w,h).data;
 }
 
-function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory,cavityStrength,surfaceHeight) {
+function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory,cavityStrength,surfaceHeight,pressedFoil) {
   const rgb=readPixels(picture,w,h), material=readPixels(map,w,h);
   const height=new Float32Array(w*h), nx=new Float32Array(w*h), ny=new Float32Array(w*h);
   const nz=new Float32Array(w*h), tint=new Float32Array(w*h);
@@ -119,11 +124,18 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory,cavitySt
       const normalY=ny[i]*a+ny[j]*b+ny[k]*c+ny[m]*d;
       const normalZ=nz[i]*a+nz[j]*b+nz[k]*c+nz[m]*d;
       const lit=Math.max(0,normalX*lx+normalY*ly+normalZ*lz);
-      const diffuse=tint[i]*a+tint[j]*b+tint[k]*c+tint[m]*d;
+      let diffuse=tint[i]*a+tint[j]*b+tint[k]*c+tint[m]*d;
       const reflectivity=material[i*4+1]*a+material[j*4+1]*b+material[k*4+1]*c+material[m*4+1]*d;
       let spec=lit*lit;spec*=spec;spec*=spec;spec*=spec;
       const band=Math.max(0,1-Math.abs(u/w+.35*v/h-.65+vx*.92-vy*.45)*2.4);
-      const glint=reflectivity*spec*band*(.13+.65*shine);
+      let glint=reflectivity*spec*band*(.13+.65*shine);
+      if(pressedFoil){
+        const offset=Math.abs(u/w+.24*v/h-.60+vx*1.18+.055*normalX);
+        const satin=1-smoothstep(.05,.37,offset);
+        const crest=1-smoothstep(.012,.112,offset);
+        glint=reflectivity*(.37*satin+.53*crest)*(.65+.35*spec);
+        diffuse*=1-.19*(reflectivity/255)*(1-satin);
+      }
       const dst=(y*w+x)*4;
       for(let c=0;c<3;c++){
         const top=rgb[i*4+c]*(1-fx)+rgb[j*4+c]*fx;
@@ -137,7 +149,7 @@ function makeSurface(picture,map,w,h,cssWidth,cssHeight,scale,accessory,cavitySt
 }
 
 
-export function createReliefPainter(picture,map,depth,accessory=null,cavityStrength=0,surfaceHeight=0) {
+export function createReliefPainter(picture,map,depth,accessory=null,cavityStrength=0,surfaceHeight=0,pressedFoil=false) {
   // Two sizes coexist so alternating between dragging and rest reuses normals and pixels.
   const surfaces=new Map();
   return ({w,h,width,height,yaw,pitch,shine,bends})=>{
@@ -145,7 +157,7 @@ export function createReliefPainter(picture,map,depth,accessory=null,cavityStren
     let paint=surfaces.get(key);
     if(!paint){
       if(surfaces.size>=2) surfaces.delete(surfaces.keys().next().value);
-      paint=makeSurface(picture,map,w,h,width,height,depth,accessory,cavityStrength,surfaceHeight);
+      paint=makeSurface(picture,map,w,h,width,height,depth,accessory,cavityStrength,surfaceHeight,pressedFoil);
     }
     surfaces.delete(key);
     surfaces.set(key,paint);

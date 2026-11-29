@@ -1,8 +1,8 @@
 import { inspectionEdge } from './inspection-edge.mjs?v=stable-turn-1';
-import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=stable-turn-1';
+import { enableCardRelief, enableCoverRelief, preloadCoverRelief } from './cover-relief.mjs?v=oak-relief-2';
 import * as g from './game.mjs?v=xiawu-1';
 import { catalog, readJSON, savedModule } from './catalog.mjs?v=fonts-1';
-import { enableDisplayGesture } from './display-gesture.mjs?v=stable-turn-1';
+import { enableDisplayGesture } from './display-gesture.mjs?v=oak-relief-2';
 import QRCode from './vendor/index.js';
 
 const app = document.querySelector('#app');
@@ -45,7 +45,7 @@ function renderCard(c, module, {back=false,action='',large=false,flip=false,inse
     (c.interrupt?'<span class="interrupt"><span>打断</span></span>':'')+
     (insetArt?'<span class="inset-illustration">'+illustration(c,module,false)+'</span>':illustration(c, module, action === 'zoomArt'))+
     '<strong>'+esc(c.labelZh)+'</strong>';
-  return '<'+tag+' class="'+cls+'"'+attr+'>'+(large && !module.entry.art?.cardSurfaces && (back || insetArt || end)?inspectionFoil:'')+body+(action?inspectIcon:'')+'</'+tag+'>';
+  return '<'+tag+' class="'+cls+'"'+attr+'>'+(large && !module.entry.art?.cardSurfaces && (back ? !module.entry.art?.backSurfaces?.[c.kind] : insetArt || end)?inspectionFoil:'')+body+(action?inspectIcon:'')+'</'+tag+'>';
 }
 function applyArt(entry) {
  if (activeTheme?.id === entry.id) return;
@@ -153,7 +153,7 @@ function showCardDisplay(c, module, title, back, actions='', note='') {
    (note?'<p class="inspection-note">'+esc(note)+'</p>':'')+
    (actions?'<div class="actions">'+actions+'</div>':'')+'</div></div></section>';
  const display=inspection.querySelector('.display-card');
- enableDisplayGesture(display);
+ enableDisplayGesture(display,sampleBack);
  if(c.kind === 'cover') enableCoverRelief(display,module.entry.art);
  else enableCardRelief(display,module.entry.art,c.kind);
  display.focus({preventScroll:true});
@@ -436,6 +436,7 @@ function showHandDisplay(player) {
  }
 
 }
+let sampleBack=false;
 let previewDeck, previewCard, returnToCard, galleryKind='all';
 function rememberCard(id, action) {
  returnToCard={id, action, scrollY:app.scrollTop};
@@ -458,7 +459,8 @@ function hasTableReferrer() {
 function renderArtPreview() {
   applyArt(previewDeck.entry);
   if (previewCard) {
-    showCardDisplay(previewCard,previewDeck,'卡牌大图',btn('closeArt',backArrow+'返回完整牌组','ghost'));
+    showCardDisplay(previewCard,previewDeck,'卡牌大图',btn('closeArt',backArrow+'返回完整牌组','ghost'),
+      sampleBack ? btn('swapSample',previewCard.kind==='story'?'看结局牌背':'看故事牌背','soft') : '');
     return;
   }
   const cards=previewDeck.cards;
@@ -555,6 +557,12 @@ async function act(a,v){
      previewCard={kind:'cover',labelZh:previewDeck.entry.name+'牌组封面'};
      return;
    }
+   if(a==='swapSample'){
+     const next=previewCard.kind==='story'?'ending':'story';
+     previewCard=previewDeck.cards.find(card=>card.kind===next);
+     return;
+   }
+   sampleBack=false;
    if(a==='zoomArt') rememberCard(v,'zoomArt');
    previewCard=a==='zoomArt' ? previewDeck.byId.get(v) : null;
    return;
@@ -657,11 +665,16 @@ async function openPacket(){
 }
 async function init(){
  try{
-   modules=catalog(await readJSON('./modules.json?v=card-depth-1'));selected=modules.entries[0].id;
+   modules=catalog(await readJSON('./modules.json?v=oak-relief-2'));selected=modules.entries[0].id;
    const params=new URLSearchParams(location.search);
    if(['module','art'].includes(params.get('preview')) && !location.hash.startsWith('#deal=')){
      const requested=params.get('module');
      previewDeck=await modules.open(modules.entries.some(e=>e.id===requested)?requested:selected);
+     const sample=params.get('back');
+     if(previewDeck.entry.art?.backSurfaces?.[sample] && ['story','ending'].includes(sample)){
+       sampleBack=true;
+       previewCard=previewDeck.cards.find(card=>card.kind===sample);
+     }
      page='art';render();return;
    }
    const prev=JSON.parse(localStorage.getItem(latest)||'null');

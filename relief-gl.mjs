@@ -20,6 +20,7 @@ uniform sampler2D artwork, relief;
 uniform vec2 faceSize;
 uniform vec3 view;
 uniform float depth, shine, cavityStrength;
+uniform bool pressedFoil;
 varying highp vec2 surfaceUV;
 void main() {
   vec2 uv = surfaceUV;
@@ -35,6 +36,13 @@ void main() {
   vec4 material = texture2D(relief,uv);
   diffuse *= 1. - cavityStrength * material.b;
   float gold = material.g * specular * band * (.13+.65*shine);
+  if(pressedFoil){
+    float offset = uv.x + .24*uv.y - .60 + view.x*1.18 + .055*normal.x;
+    float satin = 1. - smoothstep(.05,.37,abs(offset));
+    float crest = 1. - smoothstep(.012,.112,abs(offset));
+    gold = material.g*(.37*satin + .53*crest)*(.65+.35*specular);
+    diffuse *= 1.-.19*material.g*(1.-satin);
+  }
   gl_FragColor = vec4(texture2D(artwork,uv).rgb*diffuse + gold*vec3(1.,.84,.68),1.);
 }`;
 
@@ -137,7 +145,7 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=nul
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
     const count=mesh(gl,p,map.naturalHeight/map.naturalWidth);
-    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine','tasselAtlas','tasselBounds','atlasInset','bends','swinging','cavityStrength','surfaceHeight'].map(name=>[name,gl.getUniformLocation(p,name)]));
+    const u=Object.fromEntries(['artwork','relief','faceSize','view','depth','shine','tasselAtlas','tasselBounds','atlasInset','bends','swinging','cavityStrength','surfaceHeight','pressedFoil'].map(name=>[name,gl.getUniformLocation(p,name)]));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     const textures=[[0,picture,u.artwork],[1,map,u.relief]];
     if(hasTassel){
@@ -167,7 +175,7 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=nul
     gl.uniform1f(u.depth,depth);
     gl.uniform1f(u.cavityStrength,reverse ? .34 : 0);
     gl.enable(gl.DEPTH_TEST);
-    cached={picture,map,depth,atlas,reverse,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends,back}){
+    cached={picture,map,depth,atlas,reverse,hasTassel,canvas,gl,draw({width,height,w,h,yaw,pitch,shine,bends,back,surfaceHeight=0,pressedFoil=false}){
       if(backTextures && boundSide!==back){
         (back ? backTextures : frontTextures).forEach((texture,unit)=>{
           gl.activeTexture(gl.TEXTURE0+unit);
@@ -178,10 +186,11 @@ export function getReliefGL(picture,map,depth,atlas=null,bounds=null,reverse=nul
       if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(u.surfaceHeight,back ? reverse?.surfaceHeight ?? 0 : 0);
+      gl.uniform1f(u.surfaceHeight,back ? reverse?.surfaceHeight ?? surfaceHeight : 0);
       gl.uniform2f(u.faceSize,width,height);
       gl.uniform3f(u.view,Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.abs(Math.cos(yaw)*Math.cos(pitch)));
       gl.uniform1f(u.shine,shine);
+      gl.uniform1i(u.pressedFoil,pressedFoil?1:0);
       if(hasTassel){
         gl.uniform1i(u.swinging,bends ? 1 : 0);
         if(bends)gl.uniform4f(u.bends,...bends);

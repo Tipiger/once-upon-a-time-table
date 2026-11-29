@@ -2,7 +2,7 @@
 const flipThreshold = 45 / 180;
 const deadZone = 7;
 
-export function enableDisplayGesture(button) {
+export function enableDisplayGesture(button,startOnBack=false) {
   const stage = button.closest('.inspection-stage');
   const turn = button.querySelector('.card-turn');
   const frontLabel = button.getAttribute('aria-label');
@@ -72,6 +72,8 @@ export function enableDisplayGesture(button) {
     button.dataset.back = String(back);
     button.setAttribute('aria-label', back ? frontLabel + '，牌背' : frontLabel);
   }
+
+  if(startOnBack){ showTurn(1); settle(1); }
 
   function separation() {
     const [a,b] = points.values();

@@ -7,14 +7,20 @@
     "description": "点开结局牌可阅读完整结局。",
     "art": {
       "cover": "western-cover.webp",
-      "storyBack": "western-story-back.webp",
-      "endingBack": "western-ending-back.webp",
+      "storyBack": "western-story-back-relief2.webp",
+      "endingBack": "western-ending-back-relief2.webp",
       "storyFrame": "western-story-frame.webp",
       "endingFrame": "western-ending-frame.webp",
       "coverSurface": {
         "map": "western-cover-relief.png?v=castle-clouds-1",
         "encodingDepth": 12,
         "artwork": "western-cover-detail.webp"
+      },
+      "backSurfaces": {
+        "encodingDepth": 22,
+        "surfaceHeight": 10,
+        "story": "western-story-back-relief2.png",
+        "ending": "western-ending-back-relief2.png"
       }
     },
     "theme": {
@@ -35,7 +41,12 @@
         "encodingDepth": 14,
         "tassel": {
           "atlas": "xw/tassel-material.png?v=cord-1",
-          "bounds": [304, 280, 101, 350]
+          "bounds": [
+            304,
+            280,
+            101,
+            350
+          ]
         }
       },
       "coverTitle": "梅岭遗剑",
@@ -46,8 +57,14 @@
       "cardSurfaces": {
         "encodingDepth": 15,
         "backSurfaceHeight": 14,
-        "story": { "front": "xw/frame-relief.png?v=carving-2", "back": "xw/story-back-relief.png?v=carving-3" },
-        "ending": { "front": "xw/ending-frame-relief.png?v=carving-2", "back": "xw/ending-back-relief.png?v=carving-3" }
+        "story": {
+          "front": "xw/frame-relief.png?v=carving-2",
+          "back": "xw/story-back-relief.png?v=carving-3"
+        },
+        "ending": {
+          "front": "xw/ending-frame-relief.png?v=carving-2",
+          "back": "xw/ending-back-relief.png?v=carving-3"
+        }
       }
     },
     "theme": {
