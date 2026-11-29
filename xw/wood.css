@@ -1,3 +1,16 @@
+@font-face {
+  font-family: XwKaiyuanDeck;
+  src: url(kaiyuan-deck.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: XwKaiyuanFull;
+  src: url(kaiyuan-full.woff2) format('woff2');
+  font-display: swap;
+}
+:root[data-card-font="kaiyuan"] {
+  --card-font: XwKaiyuanDeck, XwKaiyuanFull, KaiTi, serif;
+}
 /* The common transparent artwork is cut to the approved 471 × 909 wooden plaque. */
 :root[data-module="xiawu-liezhuan"] {
   --wood-ratio: 471 / 909;
@@ -31,27 +44,28 @@
   font-size: min(13.5cqi, 2.3rem);
 }
 .storyface .interrupt {
-  inset: 9.4% 9% auto auto;
-  width: 17%;
-  height: 21%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0 0 4%;
-  box-sizing: border-box;
-  writing-mode: horizontal-tb;
+  inset: 7.5% 6.4% auto auto;
+  width: 21%;
+  height: 22.5%;
+  padding: 0;
   transform: none;
-  background: #211d1a;
-  color: #fff4da;
-  clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
-  font-size: min(10.5cqw, 1.5rem);
-  letter-spacing: .06em;
+  background: url(interrupt-pennant.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(45 23 11 / 45%));
+  color: #f2e1c1;
+  font-size: min(9.6cqw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: .04em;
   z-index: 1;
 }
 .storyface .interrupt > span {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, -50%);
   writing-mode: vertical-rl;
   white-space: nowrap;
   line-height: 1;
+  text-shadow: 0 1px 1px #201913;
 }
 .card.endface {
   container-type: inline-size;
@@ -59,16 +73,10 @@
   padding: 0;
   background-image: var(--ending-frame);
 }
-.endface > span:last-of-type { display: none; }
-.card.endface .kind {
-  position: absolute;
-  inset: 89.4% 0 auto;
-  transform: translateY(-50%);
-  font-size: min(11cqi, 1.65rem);
-}
+.card.endface .kind, .card.endface > span:not([class]) { display: none; }
 .card.endface .sentence {
   position: absolute;
-  inset: 13% 12% 22%;
+  inset: 14% 12% 8%;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>侠武列传 · 楷体与竖排结局试排</title>
   <link rel="stylesheet" href="../style.css?v=type-cfdd345">
-  <link rel="stylesheet" href="wood.css?v=vertical-1">
+  <link rel="stylesheet" href="wood.css?v=kaiyuan-1">
   <style>
     @font-face { font-family:Proof1; src:url(proof-1.woff); }
     @font-face { font-family:Proof2; src:url(proof-2.woff); }
@@ -15,7 +15,7 @@
     @font-face { font-family:Proof6; src:url(proof-6.woff?v=marks-2); }
     @font-face { font-family:Proof7; src:url(proof-7.woff); }
     @font-face { font-family:Proof8; src:url(proof-8.woff?v=marks-2); }
-    :root { --story-frame:url(frame.webp); --ending-frame:var(--story-frame); }
+    :root { --story-frame:url(frame.webp); --ending-frame:url(ending-frame.webp); }
     body { display:block; height:auto; overflow:auto; padding:0; }
     main { width:min(100%, 40rem); margin:auto; padding:1.15rem clamp(.8rem,4vw,1.7rem) 2rem; }
     h1 { font-size:clamp(1.4rem,5vw,2rem); }
@@ -38,8 +38,8 @@
   <main>
     <h1>侠武列传 · 牌面字体试排</h1>
     <nav aria-label="本轮三款楷体">
-      <button type="button" data-font="6" aria-pressed="true">F 漓雨手书</button>
-      <button type="button" data-font="7" aria-pressed="false">G 开元楷体</button>
+      <button type="button" data-font="6" aria-pressed="false">F 漓雨手书</button>
+      <button type="button" data-font="7" aria-pressed="true">G 开元楷体</button>
       <button type="button" data-font="8" aria-pressed="false">H 霞鹜臻楷</button>
     </nav>
     <details><summary>对照上轮五款字体</summary>
@@ -54,7 +54,7 @@
     <p id="note" aria-live="polite"></p>
     <div class="samples">
       <button class="card storyface" aria-label="放大信鸽"><span class="interrupt"><span>打断</span></span><strong>信鸽</strong></button>
-      <button class="card endface large" aria-label="放大结局"><span class="kind">✧ 结局 ✧</span><span class="sentence">为此他折断了手中的兵刃，从此退隐江湖，不问世事。</span><span aria-hidden="true"></span></button>
+      <button class="card endface large" aria-label="放大结局"><span class="sentence">为此他折断了手中的兵刃，从此退隐江湖，不问世事。</span><span aria-hidden="true"></span></button>
     </div>
     <a href="../?preview=module&amp;module=xiawu-liezhuan">返回完整牌组</a>
   </main>
@@ -77,7 +77,7 @@
       document.querySelector('#note').textContent = notes[font - 1];
     }
     choices.forEach(b => b.addEventListener('click', () => choose(Number(b.dataset.font))));
-    choose(6);
+    choose(7);
     const dialog = document.querySelector('dialog');
     document.querySelector('.samples').addEventListener('click', event => {
       const sample = event.target.closest('button.card');

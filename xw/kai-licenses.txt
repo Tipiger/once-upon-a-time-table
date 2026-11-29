@@ -390,6 +390,7 @@ npm 包页面显示的不是本文件，而是 [`npm/README.md`](npm/README.md)�
 - AR PL UKai: `fonts-arphic-ukai` 0.2.20080216.2 (Debian, CJK Unifonts 项目)
 - Upstream license: Arphic Public License（`ARPHICPL.TXT`）
 
+2026-11-29: The production web fonts StoryTableKaiyuanDeck (all current deck text) and StoryTableKaiyuanFull (full character set) derive from the same Kaiyuan Kai SC v0.0.3. They were converted to WOFF2 and renamed. Both are distributed under the Arphic Public License.
 2026-11-29: Story Table retained the specimen glyphs and vertical substitutions, renamed the web font XWProof7 and converted it to WOFF. This font subset remains under the Arphic Public License.
 ARPHIC PUBLIC LICENSE
 
