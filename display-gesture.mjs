@@ -1,32 +1,95 @@
-// Tilt the artwork inside the hit target; scale the target about its own center.
-export function enableDisplayGesture(button, {flat=false}={}) {
+// Turn values count signed half-turns so either side can keep rotating in either direction.
+const flipThreshold = 45 / 180;
+const deadZone = 7;
+
+export function enableDisplayGesture(button) {
   const stage = button.closest('.inspection-stage');
+  const turn = button.querySelector('.card-turn');
   const frontLabel = button.getAttribute('aria-label');
   const points = new Map();
-  let grip = null, pinch = null, zoom = 1;
-  let suppressClick = false, frame = 0;
+  let grip = null, pinch = null, zoom = 1, restingTurn = 0;
 
-  function updateTilt() {
-    frame = 0;
-    if (!grip?.dragging) return;
-    const {x, y} = grip;
-    button.style.setProperty('--yaw', (x * 37).toFixed(2) + 'deg');
-    button.style.setProperty('--pitch', (-y * 27).toFixed(2) + 'deg');
-    const angle = Math.min(1, Math.abs(x + y * .48));
-    button.style.setProperty('--foil-at', (125 - angle * 121).toFixed(1) + '%');
+  const picture = turn.querySelector('.inset-illustration > img');
+  const highlights = turn.querySelectorAll('.inspection-foil > i');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pose = 0, frame = 0, settling = null;
+  const rotation = value => 'rotateY(' + value * 180 + 'deg)';
+  const parallax = value => 'translateX(' + 4 * Math.sin(value * Math.PI) + 'px) scale(1.12)';
+  const glint = value => 'translateX(' + (56 - 112 * Math.abs(Math.sin(value * Math.PI))) + '%)';
+
+  function showTurn(value) {
+    pose = value;
+    turn.style.transform = rotation(value);
+    if (picture) picture.style.transform = parallax(value);
+    for (const band of highlights) band.style.transform = glint(value);
   }
 
-  function resetTilt() {
-    grip = null;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    button.classList.remove('is-tilting');
-    for (const name of ['--yaw','--pitch','--foil-at']) button.style.removeProperty(name);
+  function visibleTurn() {
+    if (!settling) return pose;
+    const progress = settling.rotation.effect.getComputedTiming().progress;
+    return progress === null ? pose : settling.from + (pose - settling.from) * progress;
+  }
+  // The relief renderer samples the same eased angle as the compositor.
+  turn.readInspectionTurn = visibleTurn;
+
+  function catchTurn() {
+    const value = visibleTurn();
+    if (settling) {
+      for (const animation of settling.animations) animation.cancel();
+      settling = null;
+      showTurn(value);
+    }
+    return value;
+  }
+
+  function requestPaint() {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (grip?.dragging && button.isConnected) showTurn(grip.value);
+    });
+  }
+
+  function settle(target) {
+    const from = catchTurn();
+    restingTurn = target;
+    showTurn(target);
+    if (from !== target && !reducedMotion.matches) {
+      // Release animation uses only compositor transforms. JS can be idle
+      // throughout the flip of a printed card, including its moving highlight.
+      const timing = {duration:420,easing:'cubic-bezier(.2,.7,.24,1)'};
+      const spin = turn.animate([{transform:rotation(from)},{transform:rotation(target)}],timing);
+      const animations = [spin];
+      function animateDetail(element, transform) {
+        const keys = Array.from({length:9}, (_, i) => ({transform:transform(from + (target-from)*i/8)}));
+        animations.push(element.animate(keys,timing));
+      }
+      if (picture) animateDetail(picture,parallax);
+      for (const band of highlights) animateDetail(band,glint);
+      settling = {rotation:spin,from,animations};
+      spin.onfinish = () => { if (settling?.rotation === spin) settling = null; };
+    }
+    const back = Math.abs(target % 2) === 1;
+    button.dataset.back = String(back);
+    button.setAttribute('aria-label', back ? frontLabel + '，牌背' : frontLabel);
   }
 
   function separation() {
     const [a,b] = points.values();
     return Math.max(1, Math.hypot(a.x-b.x, a.y-b.y));
+  }
+
+  function dragTo(clientX) {
+    const dx = clientX - grip.startX;
+    if (!grip.dragging) {
+      if (Math.abs(dx) <= deadZone) return;
+      // A new drag can catch a card already settling from the previous release.
+      grip.origin = catchTurn();
+      grip.base = Math.round(grip.origin);
+      grip.dragging = true;
+    }
+    const travel = Math.sign(dx) * Math.max(0, Math.abs(dx) - deadZone) / grip.width;
+    grip.value = Math.max(grip.base - .5, Math.min(grip.base + .5, grip.origin + travel));
+    requestPaint();
   }
 
   stage.addEventListener('pointerdown', event => {
@@ -37,12 +100,10 @@ export function enableDisplayGesture(button, {flat=false}={}) {
     points.set(event.pointerId,{x:event.clientX, y:event.clientY, type:event.pointerType});
     button.setPointerCapture(event.pointerId);
     if (points.size === 1) {
-      const rect = button.getBoundingClientRect();
-      grip = {startX:event.clientX, startY:event.clientY, width:rect.width, height:rect.height, dragging:false};
-      suppressClick = false;
+      grip = {startX:event.clientX, width:Math.max(1,button.clientWidth), dragging:false};
     } else if (points.size === 2) {
-      resetTilt();
-      suppressClick = true;
+      if (grip?.dragging) settle(restingTurn);
+      grip = null;
       button.classList.add('is-pinching');
       pinch = {distance:separation(), zoom};
     }
@@ -57,36 +118,32 @@ export function enableDisplayGesture(button, {flat=false}={}) {
       zoom = Math.min(4, Math.max(.75, pinch.zoom * separation() / pinch.distance));
       button.style.setProperty('--card-zoom', String(zoom));
       stage.classList.toggle('is-zoomed', zoom > 1);
-      return;
+    } else if (grip) {
+      dragTo(p.x);
     }
-    if (flat || !grip) return; // Lift all fingers after a pinch before tilting or tapping.
-    const dx = p.x - grip.startX, dy = p.y - grip.startY;
-    const travel = Math.hypot(dx, dy);
-    if (!grip.dragging && travel < 7) return;
-    // Cross the tap threshold at zero tilt, even when reversing back through it.
-    const beyondTap = travel ? Math.max(0, 1 - 7 / travel) : 0;
-    grip.dragging = true;
-    suppressClick = true;
-    button.classList.add('is-tilting');
-    grip.x = Math.max(-1, Math.min(1, dx * beyondTap / (grip.width * .48)));
-    grip.y = Math.max(-1, Math.min(1, dy * beyondTap / (grip.height * .38)));
-    if (!frame) frame = requestAnimationFrame(updateTilt);
   });
 
   function release(event) {
     if (!points.delete(event.pointerId)) return;
-    if (event.type !== 'pointerup') suppressClick = true;
-    resetTilt();
+    if (grip) {
+      const released = event.type === 'pointerup';
+      if (released) dragTo(event.clientX);
+      if (grip.dragging) {
+        const offset = grip.value - grip.base;
+        const step = released && Math.abs(offset) >= flipThreshold ? Math.sign(offset) : 0;
+        if (released) showTurn(grip.value);
+        settle(released ? grip.base + step : restingTurn);
+      }
+      grip = null;
+    }
     pinch = points.size >= 2 ? {distance:separation(), zoom} : null;
     if (!points.size) button.classList.remove('is-pinching');
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type, release);
-  if (flat) return;
-  button.addEventListener('click', event => {
-    if (event.detail && suppressClick) return;
-    button.closest('.inspection-entering')?.classList.remove('inspection-entering');
-    const back = button.dataset.back !== 'true';
-    button.dataset.back = String(back);
-    button.setAttribute('aria-label', back ? '牌背，翻回牌面' : frontLabel);
+
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Enter',' '].includes(event.key) || points.size) return;
+    event.preventDefault();
+    if (!event.repeat) settle(restingTurn + (event.key === 'ArrowLeft' ? -1 : 1));
   });
 }
