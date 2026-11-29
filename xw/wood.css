@@ -37,6 +37,15 @@
 .deck-entry-fan .entry-cover { background-color: transparent; }
 .card.back { background-image: var(--story-back); }
 .card.endback { background-image: var(--ending-back); }
+/* The paper opening occupies (36, 94) to (435, 724) on the 471 × 909 plaque. */
+.card.storyface > .story-art {
+  inset: 10.341% auto auto 7.643%;
+  width: 84.713%;
+  height: 69.307%;
+  object-fit: contain;
+  -webkit-mask: url(story-window.png) center / 100% 100% no-repeat;
+  mask: url(story-window.png) center / 100% 100% no-repeat;
+}
 .card.storyface > strong {
   top: 89.4%;
   inset-inline: 6%;
