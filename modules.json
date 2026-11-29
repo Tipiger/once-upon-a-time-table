@@ -38,7 +38,7 @@
       "endingFrame": "xw/ending-frame.webp"
     },
     "theme": {
-      "stylesheet": "xw/wood.css?v=song-center-1",
+      "stylesheet": "xw/wood.css?v=letter-rules-1",
       "cardFont": "noto-serif-sc",
       "endingLineBreaks": "comma"
     }
